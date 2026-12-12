@@ -1,6 +1,6 @@
 name = "GruntzLimit"
 uuid = "549ac5eb-4437-4bd1-88f1-51d4e2fa49c9"
-version = "1.9.1"
+version = "1.10.0"
 authors = ["jverzani <jverzani@gmail.com> and contributors"]
 
 [deps]
