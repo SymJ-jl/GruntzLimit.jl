@@ -273,9 +273,73 @@ function mkli2(s::Sum)
     atomS(funatom(:li2, Sum[s]))
 end
 
-# Li_k(u) for k = 0, 1, 2: u/(1 - u), -log(1 - u), li2(u)
-mkpolylog(k::Int, u::Sum) = k == 2 ? mkli2(u) : k == 1 ? negS(mklog(subS(oneS(), u))) :
-                                     mulS(u, powS(subS(oneS(), u), Q(-1)))
+# Li_k(u) for an integer k: u/(1 - u) for k = 0, -log(1 - u) for k = 1, li2(u), and
+# lin(u, k) for k >= 3 (real for u <= 1). For k = -n < 0, a rational function by the
+# Eulerian numbers: Li_(-n)(u) = u Σ_(j=0..n-1) A(n, j) u^j / (1 - u)^(n + 1).
+function mkpolylog(k::Int, u::Sum)
+    k >= 3 && return mklin(k, u)
+    k == 2 && return mkli2(u)
+    k == 1 && return negS(mklog(subS(oneS(), u)))
+    k == 0 && return mulS(u, powS(subS(oneS(), u), Q(-1)))
+    n = -k
+    p = foldl(addS, (scaleS(powS(u, Q(j + 1)), Q(eulerian(n, j))) for j in 0:n-1))
+    mulS(p, powS(subS(oneS(), u), Q(-(n + 1))))
+end
+
+const EULERIAN = Dict{Tuple{Int,Int},BigInt}()
+function eulerian(n::Int, j::Int)
+    n == 0 && return big(j == 0 ? 1 : 0)
+    (j < 0 || j >= n) && return big(0)
+    get!(EULERIAN, (n, j)) do
+        (j + 1) * eulerian(n - 1, j) + (n - j) * eulerian(n - 1, j - 1)
+    end
+end
+
+# Li_n(u), n >= 3, real for u <= 1: Li_n(0) = 0, Li_n(1) = ζ(n), Li_n(-1) = -(1 - 2^(1-n)) ζ(n)
+function mklin(n::Int, s::Sum)
+    r = ratconst(s)
+    r == 0 && return zeroS()
+    r == 1 && return mkzeta(constS(Q(n)))
+    r == -1 && return scaleS(mkzeta(constS(Q(n))), Q(2)^(1 - n) - 1)
+    r !== nothing && r > 1 && throw(GruntzError("li$n of a number above 1 is not real", :undefined))
+    atomS(funatom(:lin, Sum[s, constS(Q(n))]))
+end
+
+# Σ_(m even, 0 <= m <= n) -C(n, m)/n! β_m (2πi)^m l^(n-m), β_m = B_m(1/2) (`half`) or B_m(1):
+# Li_n(u) + (-1)^n Li_n(1/u) for u < -1, l = log(-u) (`half`), and its real part for u > 1,
+# l = log(u) (the inversion formula, -(2πi)^n/n! B_n(1/2 + log(-u)/(2πi)))
+function polylog_inversion(n::Int, l::Sum, half::Bool)
+    acc = zeroS()
+    for m in 0:2:n
+        β = bernoulli(m) * (half ? Q(2)^(1 - m) - 1 : Q(1))
+        c = -Q(binomial(big(n), m)) // factorial(big(n)) * β * Q(2)^m * Q(iseven(m ÷ 2) ? 1 : -1)
+        iszero(c) && continue
+        acc = addS(acc, scaleS(mulS(powS(atomS(PI_ATOM), Q(m)), powS(l, Q(n - m))), c))
+    end
+    acc
+end
+
+# The real part of Li_n(u), for real u (PolyLog's reli): Li_n(u) for u <= 1, -log|1 - u| for
+# n = 1; for u > 1, n >= 2, by the inversion formula, of Li_n(1/u). For an argument with the
+# limit variable, or a parameter, `reli` (see `resolve_polylog`).
+function mkreli(n::Int, s::Sum)
+    n <= 0 && return mkpolylog(n, s)
+    n == 1 && return negS(mklog(mkabs(subS(oneS(), s))))
+    above = if hasleaf(s, CONTEXT[].x.key)
+        nothing
+    else
+        r = ratconst(s)
+        r !== nothing ? r > 1 : (v = numval_or_nothing(s); v === nothing ? nothing : v > 1)
+    end
+    above === nothing && return atomS(funatom(:reli, Sum[s, constS(Q(n))]))
+    above || return mkpolylog(n, s)
+    subS(polylog_inversion(n, mklog(s), false), scaleS(mkpolylog(n, powS(s, Q(-1))), Q((-1)^n)))
+end
+
+# linrem(n, μ) = Li_n(e^μ) + μ^(n-1)/(n-1)! log(-μ) (log|μ| for the real part, μ > 0), for
+# μ -> 0: Σ_(k ≠ n-1) ζ(n - k) μ^k/k! + H_(n-1) μ^(n-1)/(n-1)! (see `resolve_polylog`)
+mklinrem(n::Int, μ::Sum) =
+    isempty(μ.t) ? mkzeta(constS(Q(n))) : atomS(funatom(:linrem, Sum[μ, constS(Q(n))]))
 
 # q for s = q π, q rational (0 for s = 0), or nothing
 function pi_multiple(s::Sum)
@@ -430,6 +494,22 @@ function mklambertw(s::Sum)
 end
 mkwexp(s::Sum) = atomS(funatom(:wexp, Sum[s]))
 
+# W_(-1), the lower real branch of lambertw, real for -1/e <= u < 0: W_(-1)(-1/e) = -1, and
+# of r exp(r), r <= -1 rational, r. wexpm(L) = W_(-1)(-exp(-L)), for L -> +oo (u -> 0-),
+# and wbp(p) = W(-1/e + p²/(2e)) + 1 for p -> 0 (the branch point; -p for W_(-1)) are
+# never built from the input (see `resolve_lambertw`).
+function mklambertwm1(s::Sum)
+    if length(s.t) == 1
+        r = first(s.t).second
+        r <= -1 && skey(s) == skey(scaleS(mkexp(constS(r)), r)) && return constS(r)
+    end
+    r = ratconst(s)
+    r !== nothing && r >= 0 && throw(GruntzError("lambertw(u, -1) of a number u >= 0 is not real", :undefined))
+    atomS(funatom(:lambertwm1, Sum[s]))
+end
+mkwexpm(s::Sum) = atomS(funatom(:wexpm, Sum[s]))
+mkwbp(s::Sum) = isempty(s.t) ? zeroS() : atomS(funatom(:wbp, Sum[s]))
+
 # abs: |c*m| = |c| * abs(m); sign-normalised so abs(u) and abs(-u) coincide.
 # It is eliminated before the limit is computed (see `resolve_piecewise`).
 function mkabs(s::Sum)
@@ -496,6 +576,12 @@ function mkfun(h::Symbol, a::Vector{Sum})
     h === :li2 ? mkli2(a[1]) :
     h === :lambertw ? mklambertw(a[1]) :
     h === :wexp ? mkwexp(a[1]) :
+    h === :lambertwm1 ? mklambertwm1(a[1]) :
+    h === :wexpm ? mkwexpm(a[1]) :
+    h === :wbp ? mkwbp(a[1]) :
+    h === :lin ? mklin(Int(ratconst(a[2])::Q), a[1]) :
+    h === :reli ? mkreli(Int(ratconst(a[2])::Q), a[1]) :
+    h === :linrem ? mklinrem(Int(ratconst(a[2])::Q), a[1]) :
     h in (:sinint, :erfi, :dawson) ? mkodd(h, a[1]) :
     h === :cosint ? mkcosint(a[1]) :
     h in (:fsi, :gsi) ? mkaux(h, a[1]) :

@@ -84,6 +84,12 @@ function from_term(t)::Sum
     v === nothing ? leafS(t) : v
 end
 
+# k for a name such as li3 (prefix "li"), or nothing
+function numbered_order(n::Symbol, prefix::String)
+    m = match(r"^([a-z]+)(\d+)$", String(n))
+    (m === nothing || m.captures[1] != prefix) ? nothing : parse(Int, m.captures[2])
+end
+
 opname(op) = op isa Symbol ? op : (op isa Function ? nameof(op) : Symbol(string(op)))
 
 # abs of a power of a real number is the power of its abs, for the principal value of a
@@ -124,9 +130,10 @@ end
 
 # The operation of a term; when the package gives none (`missing`, as SymEngine does for
 # its `ceiling`), the function name it prints, e.g. :ceiling for `ceiling(y)`
+# Likewise for an anonymous function (SymJ's operation for reli is a closure).
 function op_or_name(t)
     op = operation(t)
-    ismissing(op) || return op
+    ismissing(op) || (op isa Function && startswith(String(nameof(op)), '#')) || return op
     m = match(r"^([A-Za-z_][A-Za-z_0-9]*)\(", string(t))
     m === nothing ? op : Symbol(m.captures[1])
 end
@@ -186,6 +193,11 @@ function apply_op(op, a::Vector{Sum})
         foldl((u, v) -> scaleS(addS(addS(u, v), scaleS(mkabs(subS(u, v)), Q(s))), half), a)
     elseif n === :lambertw && (na == 1 || (na == 2 && ratconst(a[2]) == 0))   # the principal branch
         mklambertw(a[1])
+    elseif n === :lambertw && na == 2 && ratconst(a[2]) == -1                  # the lower real branch
+        mklambertwm1(a[1])
+    elseif n === :lambertwbp && (na == 1 || (na == 2 && ratconst(a[2]) in (0, -1)))   # W_k(-1/e + u) + 1
+        v = subS(a[1], mkexp(constS(Q(-1))))
+        addS(na == 1 || ratconst(a[2]) == 0 ? mklambertw(v) : mklambertwm1(v), oneS())
     elseif n === :gamma && na == 1
         mkgamma(a[1])
     elseif n === :gamma && na == 2                    # the upper incomplete gamma function
@@ -204,10 +216,12 @@ function apply_op(op, a::Vector{Sum})
         mkodd(n, a[1])
     elseif n === :binomial && na == 2
         mkbinomial(a[1], a[2])
-    elseif n in (:li0, :li1, :li2) && na == 1         # polylogarithms Li_0, Li_1, Li_2
-        mkpolylog(n === :li0 ? 0 : n === :li1 ? 1 : 2, a[1])
-    elseif n in (:polylog, :li) && na == 2 && ratconst(a[1]) in (0, 1, 2)
-        mkpolylog(Int(ratconst(a[1])), a[2])
+    elseif na == 1 && (k = numbered_order(n, "li")) !== nothing      # li0, li1, li2, ... (PolyLog)
+        mkpolylog(k, a[1])
+    elseif na == 1 && (k = numbered_order(n, "reli")) !== nothing    # reli1, reli2, ...: Re Li_k
+        mkreli(k, a[1])
+    elseif n in (:polylog, :li, :reli) && na == 2 && (k = ratconst(a[1]); k !== nothing && isinteger(k))
+        n === :reli ? mkreli(Int(k), a[2]) : mkpolylog(Int(k), a[2])
     elseif n === :clausen2 && na == 1
         mkclausen2(a[1])
     elseif n === :cosint && na == 1

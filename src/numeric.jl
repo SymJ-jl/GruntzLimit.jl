@@ -74,6 +74,13 @@ function numval(a::Atom)
         return BigFloat(a.head === :besseli ? SpecialFunctions.besseli(ν, t) :
                         SpecialFunctions.besselix(ν, t) * sqrt(2π * t))
     end
+    a.head in (:lin, :reli, :linrem) && return polylog_big(a.head, Int(numval(a.args[2]::Sum)), v)
+    a.head === :lambertwm1 && return BigFloat(LambertW.lambertw(v, -1))
+    a.head === :wexpm && return BigFloat(LambertW.lambertw(-exp(-v), -1))
+    if a.head === :wbp                       # W(-1/e + p²/(2e)) + 1, W_(-1) for p < 0
+        t = v^2 / (2 * exp(big(1)))
+        return BigFloat(LambertW.lambertwbp(t, v < 0 ? -1 : 0))
+    end
     a.head === :zeta && return BigFloat(SpecialFunctions.zeta(Float64(v)))
     a.head in keys(AIRY_FUNS) && return BigFloat(AIRY_FUNS[a.head](Float64(v)))
     a.head in (:airyp, :airyq, :airyr, :airys) && return BigFloat(airyaux(a.head, Float64(v)))
@@ -163,6 +170,18 @@ function li2_big(v::BigFloat)
     s
 end
 li2(t::Real) = Float64(li2_big(BigFloat(t)))
+
+# Li_n(v) (`lin`, v <= 1), its real part (`reli`), and linrem(n, μ) = Re Li_n(e^μ) +
+# μ^(n-1)/(n-1)! log|μ| (see `mklinrem`), by PolyLog
+function polylog_big(h::Symbol, n::Int, v::BigFloat)
+    if h === :lin
+        v > 1 && throw(DomainError(v, "li$n of a number above 1 is not real"))
+        return BigFloat(real(PolyLog.li(n, v)))
+    end
+    h === :reli && return BigFloat(PolyLog.reli(n, v))
+    iszero(v) && return BigFloat(SpecialFunctions.zeta(BigFloat(n)))
+    BigFloat(PolyLog.reli(n, exp(v))) + v^(n - 1) / factorial(big(n - 1)) * log(abs(v))
+end
 
 # The principal branch of Lambert's W, for v >= -1/e, by Halley's iteration
 function lambertw_big(v::BigFloat)
