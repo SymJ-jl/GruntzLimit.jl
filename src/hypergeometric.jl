@@ -54,6 +54,13 @@ function mkhyp(as::Vector{Sum}, bs::Vector{Sum}, z::Sum)
         coef = hyp_coefs(as, bs)
         return foldl(addS, (mulS(coef(k), powS(z, Q(k))) for k in 0:m))
     end
+    if ratconst(z) == 1 && length(as) == length(bs) + 1
+        # at z = 1 the series converges for an excess s > 0: ₂F₁ by Gauss's sum
+        s = ratconst(subS(foldl(addS, bs; init = zeroS()), foldl(addS, as)))
+        (s !== nothing && s <= 0) && throw(GruntzError("hypergeometric series divergent at z = 1", :undefined))
+        length(as) == 2 && s !== nothing && (c = bs[1];
+            return gratio([c, constS(s)], [subS(c, as[1]), subS(c, as[2])]))
+    end
     isempty(as) && isempty(bs) && return mkexp(z)
     length(as) == 1 && isempty(bs) && return mkpow(subS(oneS(), z), negS(as[1]))
     atomS(funatom(:hyp, Sum[z; constS(Q(length(as))); as; bs]))
@@ -129,8 +136,9 @@ function resolve_hyp(h::Atom, x::Atom)
     s = csign(subS(oneS(), L))
     s > 0 && return r
     s < 0 && throw(GruntzError("hypergeometric function on its branch cut z > 1 is not real", :undefined))
-    p == 2 || unsupported("at z = 1")
-    hyp2f1_one(as[1], as[2], bs[1], z, x)
+    p == 2 && return hyp2f1_one(as[1], as[2], bs[1], z, x)
+    p == 3 && return hyp3f2_one(as, bs, z, x)
+    unsupported("at z = 1")
 end
 
 # ₂F₁(a, b; c; z), z -> 1-, t = 1 - z. For s = c - a - b not an integer, by DLMF 15.8.4:
@@ -246,6 +254,7 @@ end
 
 function hyp_numval(a::Atom)
     as, bs, z = hyp_parts(a)
+    ratconst(z) == 1 && length(as) == length(bs) + 1 && return hyp_one_big(as, bs)
     hyp_big(BigFloat[numval(s) for s in as], BigFloat[numval(s) for s in bs], numval(z))
 end
 function hyplogaux_numval(a::Atom)
@@ -295,4 +304,204 @@ function hyp_name(n::Symbol)
     m === nothing && return nothing
     d(c) = Int(first(c)) - Int('₀')
     (d(m.captures[1]), d(m.captures[2]))
+end
+
+# --- ₃F₂ at z = 1 ------------------------------------------------------------
+# For rational parameters and t = 1 - z -> 0+. The ₃F₂ equation
+#   θ(θ + b1 - 1)(θ + b2 - 1) f = z (θ + a1)(θ + a2)(θ + a3) f,   θ = z d/dz,
+# has at t = 0 the exponents 0, 1 and s = b1 + b2 - a1 - a2 - a3. For s not an integer
+# (Bühring, "Generalized hypergeometric functions at unit argument", 1992),
+#   ₃F₂(a; b; 1 - t) = A0 u(t) + A1 w(t) + C t^s φ(t),   C = Γ(b1)Γ(b2)Γ(-s)/(Γ(a1)Γ(a2)Γ(a3)),
+# u, w, φ the Frobenius solutions starting 1, t and t^s (`hyp3_frob`, atom `hyp3t`), and
+# A0 = ₃F₂(a; b; 1), A1 = -Πa/Πb ₃F₂(a + 1; b + 1; 1), continued in the parameters when the
+# series diverge (by Thomae's relations, `hyp3_one`). For s = m an integer, logarithms enter:
+#   m >= 1: Σ_(k<m) A_k t^k + K t^m log(t) + A_m t^m + O(t^(m+1) log t),
+#   m = 0:  K log(t) + A_0 + O(t log t),
+#   m < 0:  C t^m Σ_(k<-m) φ_k t^k + O(log t),
+# K = (-1)^(m+1)/m! Γ(b1)Γ(b2)/(Γ(a1)Γ(a2)Γ(a3)), the residue of C at s = m. The m-th
+# derivative, P ₃F₂(a + m; b + m; z) (P = Π(a)_m/Π(b)_m), has the excess 0, and comparing
+# the constant terms, A_m = (-1)^m P/m! hypfp(a + m; b + m) - K H_m, hypfp being the finite
+# part lim (F(z) + Γ(b1)Γ(b2)/(Γ(a1)Γ(a2)Γ(a3)) log(1 - z)) of an excess-0 series: a
+# constant known only numerically. The unknown rest is the atom `hyp3rem`.
+stirling2(n::Int, k::Int) = k == 0 ? Int(n == 0) : n == 0 ? 0 : k * stirling2(n - 1, k) + stirling2(n - 1, k - 1)
+ffQ(x::Q, k::Int) = prod((x - i for i in 0:k-1); init = one(Q))
+
+# the equation in t, Σ_k q_k(t) d^k f/dt^k = 0: q[k+1][j+1] is the coefficient of t^j in q_k
+function hyp3_ode(as::Vector{Q}, bs::Vector{Q})
+    poly(cs) = foldl((p, c) -> [c .* p; zero(Q)] .+ [zero(Q); p], cs; init = Q[1])
+    eB, eA = poly([zero(Q); bs .- 1]), poly(as)
+    α = [sum(eB[n+1] * stirling2(n, k) for n in k:3) for k in 0:3]
+    β = [sum(eA[n+1] * stirling2(n, k) for n in k:3) for k in 0:3]
+    [[(-1)^k * ((j <= k ? α[k+1] * (-1)^j * binomial(k, j) : 0) - β[k+1] * (-1)^j * binomial(k + 1, j))
+      for j in 0:k+1] for k in 0:3]
+end
+hyp3_indicial(q, r::Q) = q[3][1] * ffQ(r, 2) + q[4][2] * ffQ(r, 3)
+
+# the Frobenius coefficients at t = 0: kind 0 and 1 at the exponent 0, starting 1, 0 and
+# 0, 1; kind 2 at the exponent s, starting 1 (each valid while the indicial polynomial
+# does not vanish: for s not an integer, or k < m for kinds 0 and 1 at s = m)
+function hyp3_frob(as::Vector{Q}, bs::Vector{Q}, kind::Int)
+    q = hyp3_ode(as, bs)
+    ρ = kind == 2 ? sum(bs) - sum(as) : zero(Q)
+    c = kind == 0 ? Q[1, 0] : kind == 1 ? Q[0, 1] : Q[1]
+    function coef(n::Int)
+        while length(c) <= n
+            N = length(c)
+            rhs = zero(Q)
+            for d in -1:1, k in 0:3
+                j, i = k + d, N - 2 - d
+                (0 <= j <= k + 1 && i >= 0) || continue
+                rhs += q[k+1][j+1] * ffQ(ρ + i, k) * c[i+1]
+            end
+            push!(c, -rhs / hyp3_indicial(q, ρ + N))
+        end
+        c[n+1]
+    end
+end
+
+# hyp3t: [t, kind, a1, a2, a3, b1, b2]; hyp3rem: [t, cap, a1, a2, a3, b1, b2], O(t^cap)
+hyp3_params(h::Atom) = (Q[ratconst(s::Sum)::Q for s in h.args[3:5]], Q[ratconst(s::Sum)::Q for s in h.args[6:7]])
+function hyp3tPS(arg::PS, h::Atom, P::Q)
+    isempty(arg.c) && throw(NeedMorePrecision())
+    sign(val(arg)) > 0 || throw(GruntzError("internal error: hyp3t of an argument that does not tend to 0"))
+    coef = hyp3_frob(hyp3_params(h)..., Int(ratconst(h.args[2]::Sum)::Q))
+    polyPS(arg, k -> constS(coef(k)), 0, P)
+end
+function hyp3remPS(arg::PS, h::Atom)
+    isempty(arg.c) && throw(NeedMorePrecision())
+    sign(val(arg)) > 0 || throw(GruntzError("internal error: hyp3rem of an argument that does not tend to 0"))
+    PS(Dict{Ex,Sum}(), pmin(arg.prec, Prec(val(arg) * ratconst(h.args[2]::Sum)::Q)))
+end
+function hyp3t_numval(a::Atom)
+    t = numval(a.args[1]::Sum)
+    abs(t) < 1 || throw(DomainError(t, "hyp3t: |t| >= 1"))
+    coef = hyp3_frob(hyp3_params(a)..., Int(ratconst(a.args[2]::Sum)::Q))
+    s, tk = BigFloat(coef(0)), BigFloat(1)
+    for k in 1:100_000
+        tk *= t
+        term = BigFloat(coef(k)) * tk
+        s += term
+        abs(term) <= eps(BigFloat) * abs(s) && k > 2 && break
+    end
+    s
+end
+
+# ₃F₂(a; b; 1) for an excess s > 0, or its continuation in the parameters for s < 0 not an
+# integer, by Thomae's relations (DLMF 16.4.11 and the like): with the upper parameters
+# a, b, c and the lower d, e,
+#   Γ(d)Γ(e)Γ(s)/(Γ(a)Γ(s + b)Γ(s + c)) ₃F₂(d - a, e - a, s; s + b, s + c; 1)   (excess a),
+#   Γ(e)Γ(s)/(Γ(e - a)Γ(s + a)) ₃F₂(a, d - b, d - c; d, s + a; 1)              (excess e - a)
+function hyp3_one(as::Vector{Sum}, bs::Vector{Sum})
+    s = ratconst(subS(foldl(addS, bs), foldl(addS, as)))::Q
+    s > 0 && return mkhyp(as, bs, oneS())
+    S = constS(s)
+    cands = Tuple{Q,Function}[]
+    for i in 1:3
+        a = as[i]
+        b, c = as[[j for j in 1:3 if j != i]]
+        e1 = ratconst(a)::Q
+        push!(cands, (e1, () -> mulS(gratio([bs[1], bs[2], S], [a, addS(S, b), addS(S, c)]),
+                                     mkhyp([subS(bs[1], a), subS(bs[2], a), S], [addS(S, b), addS(S, c)], oneS()))))
+        for je in 1:2
+            e, d = bs[je], bs[3-je]
+            push!(cands, (ratconst(subS(e, a))::Q,
+                          () -> mulS(gratio([e, S], [subS(e, a), addS(S, a)]),
+                                     mkhyp([a, subS(d, b), subS(d, c)], [d, addS(S, a)], oneS()))))
+        end
+    end
+    sort!(cands; by = first, rev = true)
+    for (e, f) in cands
+        e > 0 || break
+        try
+            return f()
+        catch err
+            err isa GruntzError || rethrow()
+        end
+    end
+    throw(GruntzError("hypergeometric function 3F2 at z = 1 with these parameters is not supported"))
+end
+
+function hyp3f2_one(as::Vector{Sum}, bs::Vector{Sum}, z::Sum, x::Atom)
+    sgn(subS(oneS(), z), x) > 0 || throw(GruntzError("hypergeometric function on its branch cut z > 1 is not real", :undefined))
+    qa, qb = [ratconst(s) for s in as], [ratconst(s) for s in bs]
+    any(isnothing, [qa; qb]) &&
+        throw(GruntzError("hypergeometric function 3F2 at z = 1 is supported for rational parameters only"))
+    qa, qb = Q[r::Q for r in qa], Q[r::Q for r in qb]
+    t = subS(oneS(), z)
+    s = sum(qb) - sum(qa)
+    params = [as; bs]
+    frob(kind) = atomS(funatom(:hyp3t, Sum[t; constS(Q(kind)); params]))
+    rem(cap) = atomS(funatom(:hyp3rem, Sum[t; constS(Q(cap)); params]))
+    shift(v, k) = Sum[addS(p, constS(Q(k))) for p in v]
+    ratio = prod(qa) / prod(qb)
+    if !isinteger(s)
+        A0 = hyp3_one(as, bs)
+        A1 = scaleS(hyp3_one(shift(as, 1), shift(bs, 1)), -ratio)
+        C = gratio([bs; constS(-s)], as)
+        return addS(addS(mulS(A0, frob(0)), mulS(A1, frob(1))), mulS(C, mulS(mkpow(t, constS(s)), frob(2))))
+    end
+    m = Int(s)
+    if m < 0
+        coef = hyp3_frob(qa, qb, 2)
+        poly = foldl(addS, (scaleS(powS(t, Q(k)), coef(k)) for k in 0:-m-1))
+        return addS(mulS(gratio([bs; constS(Q(-m))], as), mulS(powS(t, Q(m)), poly)), rem(0))
+    end
+    K = scaleS(gratio(bs, as), Q(isodd(m) ? 1 : -1) / factorial(big(m)))
+    fp(v) = atomS(funatom(:hypfp, Sum[constS(Q(3)); v]))
+    m == 0 && return addS(addS(mulS(K, mklog(t)), fp(params)), rem(1))
+    A0 = mkhyp(as, bs, oneS())
+    A1 = scaleS(m >= 2 ? mkhyp(shift(as, 1), shift(bs, 1), oneS()) : zeroS(), -ratio)
+    u, w = hyp3_frob(qa, qb, 0), hyp3_frob(qa, qb, 1)
+    poly = foldl(addS, (mulS(addS(scaleS(A0, u(k)), scaleS(A1, w(k))), powS(t, Q(k))) for k in 0:m-1))
+    P = prod(prod(r + j for r in qa) / prod(r + j for r in qb) for j in 0:m-1)
+    Am = subS(scaleS(fp(Sum[shift(as, m); shift(bs, m)]), (isodd(m) ? -P : P) / factorial(big(m))),
+              scaleS(K, sum(Q(1, j) for j in 1:m)))
+    tm = powS(t, Q(m))
+    addS(addS(poly, mulS(tm, addS(mulS(K, mklog(t)), Am))), rem(m + 1))
+end
+
+# --- ₍q₊₁₎F_q at 1: the series summed with Richardson's extrapolation ---------
+# The partial sums S_N of Σ_(n >= n0) T(n), T(n) ~ n^(-e-1) (1 + c1/n + ...), are
+# S + N^(-e) (d0 + d1/N + ...): S is solved for from S_N at N = N0, 2N0, ..., (J+1) N0.
+# For e < 0 not an integer this is the continuation in the parameters.
+function hyp_extrap(term, e; n0::Int = 0, N0::Int = 200, J::Int = 60)
+    ys = BigFloat[]
+    s, n = zero(BigFloat), n0
+    for k in 1:J+1
+        while n < N0 * k
+            s += term(n)
+            n += 1
+        end
+        push!(ys, s)
+    end
+    E = BigFloat(e)
+    M = [j == 0 ? one(BigFloat) : (one(BigFloat) / k)^(E + j - 1) for k in 1:J+1, j in 0:J]
+    (M \ ys)[1]
+end
+function hyp_terms(as::Vector{BigFloat}, bs::Vector{BigFloat})
+    T = BigFloat[1]
+    function term(n::Int)
+        while length(T) <= n
+            j = length(T) - 1
+            push!(T, T[end] * prod(as .+ j) / prod(bs .+ j) / (j + 1))
+        end
+        T[n+1]
+    end
+end
+bigparam(s::Sum) = (r = ratconst(s); r === nothing ? numval(s) : BigFloat(r))
+# ₍q₊₁₎F_q(a; b; 1), of excess s > 0; with fp, the finite part of an excess-0 series
+# (Σ T_n = T_0 + Σ_(n>=1) (T_n - κ/n) + κ Σ_(n>=1) 1/n, and Σ z^n/n = -log(1 - z))
+function hyp_one_big(as::Vector{Sum}, bs::Vector{Sum}; fp::Bool = false)
+    prec = precision(BigFloat)
+    BigFloat(setprecision(BigFloat, 8prec) do
+        A, B = bigparam.(as), bigparam.(bs)
+        T = hyp_terms(A, B)
+        fp || return hyp_extrap(T, sum(B) - sum(A))
+        κ = prod(SpecialFunctions.gamma.(B)) / prod(SpecialFunctions.gamma.(A))
+        1 + hyp_extrap(n -> T(n) - κ / n, 1; n0 = 1)
+    end)
+end
+function hypfp_numval(a::Atom)
+    p = Int(ratconst(a.args[1]::Sum)::Q)
+    hyp_one_big(Sum[a.args[2:1+p]...], Sum[a.args[2+p:end]...]; fp = true)
 end

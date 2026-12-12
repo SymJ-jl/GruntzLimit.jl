@@ -869,6 +869,35 @@ ev(r; a = 2.0, b = 3.0) = eval(:(let a = $a, b = $b; $r end))
         @test_throws GruntzError gruntz_limit(:(_₂F₁(1//2, 1//3, 5//2, x)), :x)
         @test_throws GruntzError gruntz_limit(:(_₂F₁(1, 1, 2, x)), :x, 1; dir = :+)
         @test_throws GruntzError gruntz_limit(:(_₁F₁(1, x, 1)), :x)                         # a parameter in x
+        # ₂F₁ at 1 by Gauss's sum; ₃F₂ at 1-: Frobenius series at t = 1 - x, constants
+        # continued by Thomae's relations, and logarithms for an integer excess
+        @test string(gruntz_limit(:(_₂F₁(1//3, 1//2, 3//2, 1)), :x)) == "1//2 * sqrt(π) * gamma(2//3) * gamma(7//6) ^ -1"
+        @test_throws GruntzError gruntz_limit(:(_₂F₁(1, 1, 2, 1)), :x)                      # divergent
+        @test string(gruntz_limit(:(_₃F₂(1, 1, 1, 2, 2, x)), :x, 1; dir = :-)) == "_₃F₂(1, 1, 1, 2, 2, 1)"
+        @test gruntz_limit(:((_₃F₂(1, 1, 1, 2, 2, x) - _₃F₂(1, 1, 1, 2, 2, 1))/((1 - x)*log(1 - x))), :x, 1; dir = :-) == 1
+        @test string(gruntz_limit(:((_₃F₂(1//3, 1//2, 1//5, 3//2, 7//4, x) - _₃F₂(1//3, 1//2, 1//5, 3//2, 7//4, 1))/(1 - x)),
+                                  :x, 1; dir = :-)) == "-4//315 * _₃F₂(4//3, 3//2, 6//5, 5//2, 11//4, 1)"
+        @test string(gruntz_limit(:((_₃F₂(1//3, 1//2, 1//5, 3//2, 7//4, x) - _₃F₂(1//3, 1//2, 1//5, 3//2, 7//4, 1) +
+                                     4//315*_₃F₂(4//3, 3//2, 6//5, 5//2, 11//4, 1)*(1 - x))/(1 - x)^2), :x, 1; dir = :-)) ==
+              "1//13 * _₃F₂(1//3, 1//2, 1//5, 3//2, 7//4, 1) + -31//4095 * _₃F₂(4//3, 3//2, 6//5, 5//2, 11//4, 1)"
+        @test string(gruntz_limit(:(_₃F₂(4//3, 3//2, 6//5, 3//4, 7//4, x)*(1 - x)^(23//15)), :x, 1; dir = :-)) ==
+              "2 * π ^ -1//2 * gamma(23//15) * gamma(3//4) * gamma(4//3) ^ -1 * gamma(6//5) ^ -1 * gamma(7//4)"
+        r = gruntz_limit(:(_₃F₂(4//3, 1//2, 6//5, 3//4, 7//4, x) -
+                           gamma(3//4)*gamma(7//4)*gamma(8//15)/(gamma(4//3)*gamma(1//2)*gamma(6//5))*(1 - x)^(-8//15)), :x, 1; dir = :-)
+        @test string(r) == "gamma(-1//30) ^ -1 * gamma(-8//15) * gamma(2//3) ^ -1 * gamma(3//4) * gamma(4//3) ^ -1 * " *
+                           "gamma(7//4) * _₃F₂(-7//12, 5//12, -8//15, -1//30, 2//3, 1)"            # Thomae
+        Sq(r) = GruntzLimit.constS(GruntzLimit.Q(r))
+        F32(a...) = Float64(GruntzLimit.hyp_one_big(Sq.(collect(a[1:3])), Sq.(collect(a[4:5]))))
+        @test F32(4//3, 1//2, 6//5, 3//4, 7//4) ≈                                                # the continuation
+              eval(:(let _₃F₂ = $F32, gamma = SpecialFunctions.gamma; $r end))
+        @test string(gruntz_limit(:(_₃F₂(1//2, 1//3, 2, 3//2, 4//3, x)/log(1 - x)), :x, 1; dir = :-)) ==
+              "-1//2 * gamma(1//3) ^ -1 * gamma(4//3)"                                          # excess 0
+        @test string(gruntz_limit(:(_₃F₂(1//2, 1//3, 3, 3//2, 4//3, x)*(1 - x)), :x, 1; dir = :-)) ==
+              "1//4 * gamma(1//3) ^ -1 * gamma(4//3)"                                           # excess -1
+        @test_throws GruntzError gruntz_limit(:((_₃F₂(1, 1, 1, 2, 2, x) - pi^2/6 - (1 - x)*log(1 - x))/(1 - x)), :x, 1; dir = :-)
+        @test_throws GruntzError gruntz_limit(:(_₃F₂(1, 1, 1, 2, 2, x)), :x, 1; dir = :+)
+        @test Float64(GruntzLimit.hyp_one_big(Sq.([1, 1, 1]), Sq.([2, 2])) - big(pi)^2/6) ≈ 0 atol = 1e-70     # ζ(2)
+        @test Float64(GruntzLimit.hyp_one_big(Sq.([2, 2, 2]), Sq.([3, 3]); fp = true) + 4big(pi)^2/6) ≈ 0 atol = 1e-70
         # numerical values, for signs
         @test Float64(GruntzLimit.hyp_big(BigFloat[1/2, 1/3], BigFloat[5/2], big"0.5")) ≈
               HypergeometricFunctions._₂F₁(1/2, 1/3, 5/2, 1/2)
