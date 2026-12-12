@@ -913,6 +913,9 @@ function series_atom(a::Atom, w::Atom, logw::Sum, P::Q, x::Atom)
     h === :lambertwm1 ? lambertwPS(arg, P; branch = -1) :
     h === :wexpm ? wexpmPS(arg, logw, P) :
     h === :wbp ? wbpPS(arg, P) :
+    h === :hyp ? hypPS(arg, a, P) :
+    h === :hyplogaux ? hyplogauxPS(arg, a, P) :
+    h === :hyp1aux ? hyp1auxPS(arg, a, P) :
     h === :lin ? linPS(arg, Int(ratconst(a.args[2]::Sum)::Q), P) :
     h === :linrem ? linremPS(arg, Int(ratconst(a.args[2]::Sum)::Q), P) :
     h === :reli ? (isempty(const_and_rest(arg)[2].c) ? constPS(atomS(a)) :

@@ -55,6 +55,9 @@ function numval(a::Atom)
     elseif a.kind === :base
         return numval(a.args[1]::Sum)
     end
+    a.head === :hyp && return hyp_numval(a)
+    a.head === :hyp1aux && return hyp1aux_numval(a)
+    a.head === :hyplogaux && return hyplogaux_numval(a)
     v = numval(a.args[1]::Sum)
     if a.head in (:besselk, :kaux)
         ν, t = Float64(numval(a.args[2]::Sum)), Float64(v)

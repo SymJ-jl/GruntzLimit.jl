@@ -826,6 +826,56 @@ ev(r; a = 2.0, b = 3.0) = eval(:(let a = $a, b = $b; $r end))
         @test GruntzLimit.wbp_coef.(2:5) == [-1//3, 11//72, -43//540, 769//17280]
     end
 
+    @testset "hypergeometric functions (HypergeometricFunctions)" begin
+        # reductions: terminating series, equal parameters, 0F0 and 1F0
+        @test gruntz_limit(:(_₁F₁(-2, 1, x)/x^2), :x) == 1//2
+        @test gruntz_limit(:(_₁F₁(a, a, x)*exp(-x)), :x) == 1
+        @test gruntz_limit(:(_₂F₁(1, 2, 2, x)*(1 - x)), :x, 1; dir = :-) == 1
+        @test gruntz_limit(:(pFq((), (), x)*exp(-x)), :x) == 1
+        @test_throws GruntzError gruntz_limit(:(_₁F₁(1, -2, x)), :x, 0)
+        # at a finite point, by Taylor's series
+        @test gruntz_limit(:((_₂F₁(1, 1, 2, x) - 1)/x), :x, 0) == 1//2
+        @test gruntz_limit(:((_₃F₂(1, 1, 1, 2, 2, x) - 1)/x), :x, 0) == 1//4
+        @test gruntz_limit(:(pFq((1, 1), (2,), x)), :x, 0) == 1
+        @test string(gruntz_limit(:(_₂F₁(1//2, 1//3, 5//2, x)), :x, 1//2)) == "_₂F₁(1//2, 1//3, 5//2, 1//2)"
+        @test string(gruntz_limit(:((_₂F₁(1//2, 1//3, 5//2, x) - _₂F₁(1//2, 1//3, 5//2, 1//2))/(x - 1//2)), :x, 1//2)) ==
+              "1//15 * _₂F₁(3//2, 4//3, 7//2, 1//2)"
+        @test string(gruntz_limit(:(_₃F₂(1, 1, 1, 2, 2, x)), :x, 1//2)) == "_₃F₂(1, 1, 1, 2, 2, 1//2)"
+        # ₁F₁ at ±oo
+        @test gruntz_limit(:(_₁F₁(1, 2, x)*x*exp(-x)), :x) == 1
+        @test string(gruntz_limit(:(_₁F₁(1//2, 3//2, -x^2)*x), :x)) == "1//2 * sqrt(π)"     # √π/2 erf(x)
+        @test gruntz_limit(:(_₁F₁(2, 3, -x)*x^2), :x) == 2
+        @test gruntz_limit(:((_₁F₁(1, 2, x)*x*exp(-x) - 1)*exp(x)), :x) == -1             # (e^x - 1)/x
+        @test gruntz_limit(:((_₁F₁(1, 2, -x)*x - 1)*exp(x)), :x) == -1                    # (1 - e^(-x))/x
+        @test string(gruntz_limit(:(_₁F₁(1//2, 3//2, x)*exp(-x)*x), :x)) == "1//2"
+        # ₂F₁ at 1-: Gauss's value, and the logarithmic cases
+        @test string(gruntz_limit(:(_₂F₁(1//2, 1//2, 3//2, x)), :x, 1; dir = :-)) == "1//2 * π"   # asin(√x)/√x
+        @test gruntz_limit(:((_₂F₁(1//2, 1//2, 3//2, x) - pi/2)/sqrt(1 - x)), :x, 1; dir = :-) == -1
+        @test string(gruntz_limit(:(_₂F₁(1//3, 2//3, 1//2, x)*sqrt(1 - x)), :x, 1; dir = :-)) ==
+              "π * gamma(1//3) ^ -1 * gamma(2//3) ^ -1"
+        @test gruntz_limit(:(_₂F₁(1, 1, 2, x)/log(1 - x)), :x, 1; dir = :-) == -1          # -log(1 - x)/x
+        @test gruntz_limit(:((_₂F₁(1, 1, 2, x) + log(1 - x))/((1 - x)*log(1 - x))), :x, 1; dir = :-) == -1
+        @test gruntz_limit(:(_₂F₁(2, 2, 3, x)*(1 - x)), :x, 1; dir = :-) == 2
+        r = gruntz_limit(:(_₂F₁(1//2, 1//2, 1, x) + log(1 - x)/pi), :x, 1; dir = :-)        # 2K(√x)/π
+        @test eval(:(let γ = Base.MathConstants.eulergamma, polygamma = SpecialFunctions.polygamma; $r end)) ≈ 4log(2)/π
+        # ₂F₁ at -oo: the connection formula, and by Pfaff's transformation for a - b an integer
+        @test string(gruntz_limit(:(_₂F₁(1//2, 1//3, 5//2, -x)*x^(1//3)), :x)) == "3//4 * gamma(1//6) * gamma(13//6) ^ -1"
+        @test string(gruntz_limit(:(_₂F₁(1//2, 1, 3//2, -x)*sqrt(x)), :x)) == "1//2 * π"   # atan(√x)/√x
+        @test gruntz_limit(:((_₂F₁(1//2, 1, 3//2, -x)*sqrt(x) - pi/2)*sqrt(x)), :x) == -1
+        @test gruntz_limit(:(_₂F₁(1, 1, 2, -x)*x/log(x)), :x) == 1                         # log(1 + x)/x
+        @test gruntz_limit(:((_₂F₁(1, 1, 2, -x)*x - log(x))*x), :x) == 1
+        # not real on the branch cut
+        @test_throws GruntzError gruntz_limit(:(_₂F₁(1//2, 1//3, 5//2, x)), :x, 2)
+        @test_throws GruntzError gruntz_limit(:(_₂F₁(1//2, 1//3, 5//2, x)), :x)
+        @test_throws GruntzError gruntz_limit(:(_₂F₁(1, 1, 2, x)), :x, 1; dir = :+)
+        @test_throws GruntzError gruntz_limit(:(_₁F₁(1, x, 1)), :x)                         # a parameter in x
+        # numerical values, for signs
+        @test Float64(GruntzLimit.hyp_big(BigFloat[1/2, 1/3], BigFloat[5/2], big"0.5")) ≈
+              HypergeometricFunctions._₂F₁(1/2, 1/3, 5/2, 1/2)
+        @test Float64(GruntzLimit.hyp_big(BigFloat[1/2, 1/3], BigFloat[5/2], big"-2.0")) ≈
+              HypergeometricFunctions._₂F₁(1/2, 1/3, 5/2, -2)
+    end
+
     @testset "lambertw, the branch k = -1" begin
         @test gruntz_limit(:(lambertw(x, -1)), :x, 0; dir = :-) == -Inf
         @test gruntz_limit(:(lambertw(x, -1)/log(-x)), :x, 0; dir = :-) == 1

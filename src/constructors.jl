@@ -579,6 +579,9 @@ function mkfun(h::Symbol, a::Vector{Sum})
     h === :lambertwm1 ? mklambertwm1(a[1]) :
     h === :wexpm ? mkwexpm(a[1]) :
     h === :wbp ? mkwbp(a[1]) :
+    h === :hyp ? (as_bs_z = hyp_parts(funatom(:hyp, a)); mkhyp(as_bs_z...)) :
+    h === :hyp1aux ? mkhyp1aux(a[1], a[2], a[3], Int(ratconst(a[4])::Q)) :
+    h === :hyplogaux ? (isempty(a[1].t) ? zeroS() : atomS(funatom(:hyplogaux, a))) :
     h === :lin ? mklin(Int(ratconst(a[2])::Q), a[1]) :
     h === :reli ? mkreli(Int(ratconst(a[2])::Q), a[1]) :
     h === :linrem ? mklinrem(Int(ratconst(a[2])::Q), a[1]) :

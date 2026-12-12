@@ -41,7 +41,7 @@ Operations understood (given as `Function`s; `Symbol` names are accepted too):
 `asin acos atan asec acsc acot`, the hyperbolic `sinh cosh tanh sech csch coth` and
 their inverses `asinh acosh atanh asech acsch acoth`, `erf erfc` (as defined by
 SpecialFunctions.jl), `gamma loggamma factorial` for an argument that tends to `+∞`
-or to a finite limit, `digamma trigamma polygamma(k, u)` likewise, `binomial` (as a ratio of gammas, a polynomial when the second argument, or the difference of the two, is an integer), `sinint cosint erfi`, `expinti`, `clausen2`, the polylogarithms of PolyLog.jl, `li0` ... `li6` and `li(n, u)` or `polylog(n, u)` of any integer order (real for `u <= 1`), and their real parts `reli1` ... `reli4`, `reli(n, u)`, `besselk(ν, u)` and
+or to a finite limit, `digamma trigamma polygamma(k, u)` likewise, `binomial` (as a ratio of gammas, a polynomial when the second argument, or the difference of the two, is an integer), `sinint cosint erfi`, `expinti`, `clausen2`, the polylogarithms of PolyLog.jl, `li0` ... `li6` and `li(n, u)` or `polylog(n, u)` of any integer order (real for `u <= 1`), and their real parts `reli1` ... `reli4`, `reli(n, u)`, the hypergeometric functions `_₁F₁ _₂F₁ _₃F₂ pFq` of HypergeometricFunctions.jl (parameters free of the variable), `besselk(ν, u)` and
 `besseli(ν, u)` (rational ν), `besselj(ν, u)` at a finite limit, `zeta` (Riemann's, at a finite limit: exact at the integers, its pole at 1), `airyai airybi airyaiprime airybiprime` of an argument that is positive near the limit point or tends to `±∞`, `lambertw` (the
 principal branch, also `lambertw(u, 0)`, and the branch `lambertw(u, -1)`; `lambertwbp`), `erf(u, v) = erf(v) - erf(u)`, and `min max` (of any
 number of arguments). Complex expressions (with `im`) are split into real and imaginary
@@ -62,6 +62,7 @@ using ScopedValues: ScopedValue, with
 import SpecialFunctions
 import PolyLog
 import LambertW
+import HypergeometricFunctions
 
 export gruntz_limit, gruntz_cases, GruntzError
 # LimitCases and CaseCondition are public types, not exported
@@ -109,6 +110,7 @@ include("fourier_motzkin.jl")
 include("conditions.jl")
 include("series.jl")
 include("algorithm.jl")
+include("hypergeometric.jl")
 include("oscillation.jl")
 include("from_term.jl")
 include("complex.jl")

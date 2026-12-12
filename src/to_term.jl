@@ -178,6 +178,7 @@ atom_term(b, a::Atom) =
     a.kind === :base ? to_term(b, a.args[1]::Sum) :
     a.head === :wexp ? mk(b, :lambertw, Any[mk(b, :exp, Any[to_term(b, a.args[1]::Sum)])]) :
     a.head === :lambertwm1 ? mk(b, :lambertw, Any[to_term(b, a.args[1]::Sum), -1]) :
+    a.head === :hyp ? hyp_term(b, a) :
     a.head === :li2 ? polylog_term(b, 2, to_term(b, a.args[1]::Sum), false) :
     a.head in (:lin, :reli) ? polylog_term(b, Int(ratconst(a.args[2]::Sum)::Q), to_term(b, a.args[1]::Sum), a.head === :reli) :
     a.head in (:besselk, :besseli, :besselj, :polygamma, :polygammav) ? mk(b, a.head, Any[to_term(b, a.args[2]::Sum), to_term(b, a.args[1]::Sum)]) :
