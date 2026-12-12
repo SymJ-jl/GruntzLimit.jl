@@ -506,10 +506,25 @@ end
 # besselj(ν, u): for u -> 0, (u/2)^ν jred(u, ν), jred entire (see `jredPS`), so that the
 # order may be a parameter; at another finite limit by Taylor's series (see
 # `besseljPS`). For u -> ±oo it oscillates, and is not supported.
+# For u -> +oo, by Hankel's expansion (DLMF 10.17.3), ω = u - νπ/2 - π/4:
+#   J_ν(u) = sqrt(2/(πu)) (cos(ω) jauxp(u) - sin(ω) jauxq(u)),
+# jauxp ~ Σ_k (-1)^k a_2k(ν) u^-2k, jauxq ~ Σ_k (-1)^k a_(2k+1)(ν) u^-(2k+1) (see `jauxPS`);
+# the oscillation is left to `bounded_limit`. For u -> -oo, J_n(u) = (-1)^n J_n(-u) for an
+# integer n; otherwise it is not real.
 function resolve_besselj(u::Sum, ν::Sum, x::Atom)
     hasleaf(u, x.key) || return mkbesselj(ν, u)
     L = limitinf(u, x)
-    L isa Infinity && throw(GruntzError("besselj of an argument that tends to infinity is not supported"))
+    if L isa Infinity
+        nu = ratconst(ν)
+        nu === nothing && throw(GruntzError("besselj of an argument that tends to infinity is supported only for a rational order"))
+        if signof(L) < 0
+            isinteger(nu) || throw(GruntzError("besselj of a negative number is not real", :undefined))
+            return scaleS(resolve_besselj(negS(u), ν, x), Q(iseven(numerator(nu)) ? 1 : -1))
+        end
+        ω = subS(u, mulS(atomS(PI_ATOM), constS(nu / 2 + Q(1, 4))))
+        k = powS(mulS(scaleS(atomS(PI_ATOM), Q(1, 2)), u), -Q(1, 2))
+        return mulS(k, subS(mulS(mkcos(ω), mkjaux(:jauxp, u, ν)), mulS(mksin(ω), mkjaux(:jauxq, u, ν))))
+    end
     isempty(L.t) || return mkbesselj(ν, u)
     mulS(mkpow(scaleS(u, Q(1) // 2), ν), mkjred(u, ν))
 end

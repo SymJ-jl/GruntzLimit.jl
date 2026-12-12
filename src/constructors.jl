@@ -420,6 +420,16 @@ function mkbesselj(ν::Sum, s::Sum)
     atomS(funatom(:besselj, Sum[s, ν]))
 end
 mkjred(s::Sum, ν::Sum) = atomS(funatom(:jred, Sum[s, ν]))
+# Hankel's a_k(ν) (see `kauxPS`); for a half-integer ν, a_k = 0 for k > |ν| - 1/2, and
+# jauxp, jauxq are polynomials in 1/s (J_(1/2)(s) = sqrt(2/(πs)) sin(s))
+hankel_a(nu::Q, j::Int) = prod((4nu^2 - Q(2i - 1)^2 for i in 1:j); init = Q(1)) / (factorial(big(j)) * Q(8)^j)
+function mkjaux(h::Symbol, s::Sum, ν::Sum)
+    nu = ratconst(ν)
+    (nu !== nothing && denominator(2nu) == 1 && isodd(numerator(2nu))) || return atomS(funatom(h, Sum[s, ν]))
+    odd = h === :jauxq
+    foldl(addS, (scaleS(powS(s, Q(-j)), Q(iseven(j ÷ 2) ? 1 : -1) * hankel_a(nu, j))
+                 for j in 0:Int(abs(nu) - Q(1, 2)) if isodd(j) == odd); init = zeroS())
+end
 
 # gamma. Of a positive integer, evaluated; a pole is an error. An argument with the
 # limit variable is shifted by an integer to u + r, 0 <= r < 1, the first monomial of
@@ -606,6 +616,7 @@ function mkfun(h::Symbol, a::Vector{Sum})
     h === :kaux ? mkkaux(a[1], a[2]) :
     h === :besseli ? mkbesseli(a[2], a[1]) :
     h === :iaux ? mkiaux(a[1], a[2]) :
+    h in (:jauxp, :jauxq) ? mkjaux(h, a[1], a[2]) :
     h === :besselj ? mkbesselj(a[2], a[1]) :
     h === :jred ? mkjred(a[1], a[2]) :
     h === :polygamma ? mkpolygamma(Int(ratconst(a[2])::Q), a[1]) :

@@ -293,6 +293,8 @@ The operations understood are
   constant term after it, the finite part of a divergent series, has no closed form: a limit
   that needs it fails. (HypergeometricFunctions.jl does not evaluate `_₃F₂` at `1`
   accurately; GruntzLimit uses its own summation there.)
+  `_₀F₁(b, z)` (rational `b`) is taken at `±∞` as `Γ(b) z^((1-b)/2) besseli(b - 1, 2√z)`, and
+  as the oscillating `Γ(b) y^((1-b)/2) besselj(b - 1, 2√y)` at `z = -y`.
   On the branch cut `z > 1` of `_₂F₁` and `_₃F₂` the function is not real;
 * `gamma`, `loggamma` and `factorial`, for an argument that tends to `+∞` (by Stirling's
   series), to a finite limit (by its Taylor series, or its Laurent series at a pole, so that
@@ -318,7 +320,9 @@ The operations understood are
   (`Ei(u) = γ + log|u| + …` near 0);
 * `besselj(ν, u)` (also `besselj0`, `besselj1`), at a finite limit: at 0 as
   `(u/2)^ν/Γ(ν + 1) (1 + O(u²))`, for a parameter order too (`besselj(7, z)/z^7` tends to
-  `1/645120`), elsewhere by Taylor's series; at `±∞` it oscillates and is not supported;
+  `1/645120`), elsewhere by Taylor's series; at `+∞` (rational `ν`) by Hankel's expansion
+  `sqrt(2/(πu)) (cos(ω) P(u) - sin(ω) Q(u))`, `ω = u - νπ/2 - π/4`, the oscillation then
+  decided as for `sin` (`besselj(0, x)` tends to 0), and at `-∞` for an integer order;
 * `besselk(ν, u)` and `besseli(ν, u)`, for a rational order `ν`: at `+∞` by Hankel's
   expansions `K_ν(u) = sqrt(π/(2u)) exp(-u) (1 + (4ν^2 - 1)/(8u) + …)` and
   `I_ν(u) = exp(u)/sqrt(2πu) (1 - (4ν^2 - 1)/(8u) + …)`, by their Taylor series at finite

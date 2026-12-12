@@ -42,7 +42,7 @@ Operations understood (given as `Function`s; `Symbol` names are accepted too):
 their inverses `asinh acosh atanh asech acsch acoth`, `erf erfc` (as defined by
 SpecialFunctions.jl), `gamma loggamma factorial` for an argument that tends to `+∞`
 or to a finite limit, `digamma trigamma polygamma(k, u)` likewise, `binomial` (as a ratio of gammas, a polynomial when the second argument, or the difference of the two, is an integer), `sinint cosint erfi`, `expinti`, `clausen2`, the polylogarithms of PolyLog.jl, `li0` ... `li6` and `li(n, u)` or `polylog(n, u)` of any integer order (real for `u <= 1`), and their real parts `reli1` ... `reli4`, `reli(n, u)`, the hypergeometric functions `_₁F₁ _₂F₁ _₃F₂ pFq` of HypergeometricFunctions.jl (parameters free of the variable), `besselk(ν, u)` and
-`besseli(ν, u)` (rational ν), `besselj(ν, u)` at a finite limit, `zeta` (Riemann's, at a finite limit: exact at the integers, its pole at 1), `airyai airybi airyaiprime airybiprime` of an argument that is positive near the limit point or tends to `±∞`, `lambertw` (the
+`besseli(ν, u)` (rational ν), `besselj(ν, u)` at a finite limit or (rational ν) at `±∞`, `zeta` (Riemann's, at a finite limit: exact at the integers, its pole at 1), `airyai airybi airyaiprime airybiprime` of an argument that is positive near the limit point or tends to `±∞`, `lambertw` (the
 principal branch, also `lambertw(u, 0)`, and the branch `lambertw(u, -1)`; `lambertwbp`), `erf(u, v) = erf(v) - erf(u)`, and `min max` (of any
 number of arguments). Complex expressions (with `im`) are split into real and imaginary
 parts, for arithmetic, `exp`, `log`, powers, `sin`, `cos`, `atan` and functions written with

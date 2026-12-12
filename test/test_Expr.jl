@@ -898,6 +898,16 @@ ev(r; a = 2.0, b = 3.0) = eval(:(let a = $a, b = $b; $r end))
         @test_throws GruntzError gruntz_limit(:(_₃F₂(1, 1, 1, 2, 2, x)), :x, 1; dir = :+)
         @test Float64(GruntzLimit.hyp_one_big(Sq.([1, 1, 1]), Sq.([2, 2])) - big(pi)^2/6) ≈ 0 atol = 1e-70     # ζ(2)
         @test Float64(GruntzLimit.hyp_one_big(Sq.([2, 2, 2]), Sq.([3, 3]); fp = true) + 4big(pi)^2/6) ≈ 0 atol = 1e-70
+        # ₀F₁ at ±oo, by besseli and besselj (Hankel's expansion)
+        @test gruntz_limit(:(_₀F₁(3//2, x)*4*sqrt(x)*exp(-2*sqrt(x))), :x) == 1             # sinh(2√x)/(2√x)
+        @test string(gruntz_limit(:(_₀F₁(2, x)*x^(3//4)*exp(-2*sqrt(x))), :x)) == "1//2 * π ^ -1//2"
+        @test gruntz_limit(:(_₀F₁(2, x)/_₀F₁(3, x)/sqrt(x)), :x) == 1//2
+        @test gruntz_limit(:(_₀F₁(1, -x)), :x) == 0
+        @test gruntz_limit(:(_₀F₁(5//2, -x)*sqrt(x)), :x) == 0
+        @test gruntz_limit(:((_₀F₁(1//2, -x) - cos(2*sqrt(x)))*x), :x) == 0
+        @test gruntz_limit(:((_₀F₁(3//2, -x)*2*sqrt(x) - sin(2*sqrt(x)))*x), :x) == 0
+        @test_throws "oscillates" gruntz_limit(:(_₀F₁(1//2, -x)), :x)
+        @test_throws "oscillates" gruntz_limit(:(pFq((), (1//3,), -x^2)), :x)
         # numerical values, for signs
         @test Float64(GruntzLimit.hyp_big(BigFloat[1/2, 1/3], BigFloat[5/2], big"0.5")) ≈
               HypergeometricFunctions._₂F₁(1/2, 1/3, 5/2, 1/2)
@@ -1044,7 +1054,13 @@ ev(r; a = 2.0, b = 3.0) = eval(:(let a = $a, b = $b; $r end))
               "1//2 * besselj(0, 2) + -1//2 * besselj(2, 2)"
         r = gruntz_limit(:(besselj(m, z)/z^m), :z, 0)
         @test eval(:(let m = 3, gamma = GruntzLimit.SpecialFunctions.gamma; $r end)) ≈ 1/48
-        @test_throws "tends to infinity" gruntz_limit(:(besselj(0, z)), :z)
+        @test gruntz_limit(:(besselj(0, z)), :z) == 0                                          # Hankel's expansion
+        @test gruntz_limit(:(besselj(1, -z)), :z) == 0
+        @test gruntz_limit(:(besselj(1//3, z)*z^(1//3)), :z) == 0
+        @test gruntz_limit(:((besselj(1//2, z) - sqrt(2/(pi*z))*sin(z))*z), :z) == 0
+        @test_throws "oscillates" gruntz_limit(:(besselj(0, z)*sqrt(z)), :z)
+        @test_throws GruntzError gruntz_limit(:(besselj(1//3, -z)), :z)                       # not real
+        @test_throws "rational order" gruntz_limit(:(besselj(m, z)), :z)
         # besseli(ν, u): I_ν(u) ~ exp(u)/sqrt(2πu) at +oo; Taylor's series, and its series at 0
         @test gruntz_limit(:(besseli(0, x)), :x) == Inf
         @test eval(gruntz_limit(:(besseli(1, x)*exp(-x)*sqrt(x)), :x)) ≈ 1/sqrt(2π)
