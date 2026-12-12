@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Usage — GruntzLimit.jl</title>
-  <link rel="stylesheet" href="../assets/materialdocs.css?v=6b200e70">
+  <link rel="stylesheet" href="../assets/materialdocs.css?v=a878ca88">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <meta name="title" content="Usage — GruntzLimit.jl">
   <meta property="og:title" content="Usage — GruntzLimit.jl">
@@ -396,7 +396,9 @@ gruntz_limit(:(sin(x)/x), :x, 0)</code></pre>
 </li>
 <li><p>the error function <code class="md-code-inline">erf</code> and <code class="md-code-inline">erfc</code>, as in SpecialFunctions.jl, and <code class="md-code-inline">erf(u, v) = erf(v) - erf(u)</code>;</p>
 </li>
-<li><p><code class="md-code-inline">lambertw</code>, the principal branch of Lambert&#39;s W function (also written <code class="md-code-inline">lambertw(u, 0)</code>), for an argument that tends to <code class="md-code-inline">+∞</code> (<code class="md-code-inline">W(u) = log(u) - log(log(u)) + …</code>) or to a limit above the branch point <code class="md-code-inline">-1/e</code>. An answer such as <code class="md-code-inline">lambertw(1)</code> is built with the <code class="md-code-inline">lambertw</code> of the input&#39;s package;</p>
+<li><p><code class="md-code-inline">lambertw</code>, the principal branch of Lambert&#39;s W function (also written <code class="md-code-inline">lambertw(u, 0)</code>), for an argument that tends to <code class="md-code-inline">+∞</code> (<code class="md-code-inline">W(u) = log(u) - log(log(u)) + …</code>) or to a limit at or above the branch point <code class="md-code-inline">-1/e</code> (<code class="md-code-inline">W(-1/e + t) = -1 + √(2et) - ⋯</code>); the lower branch <code class="md-code-inline">lambertw(u, -1)</code>, for <code class="md-code-inline">-1/e ≤ u &lt; 0</code> (it tends to <code class="md-code-inline">-∞</code> as <code class="md-code-inline">u → 0⁻</code>); and <code class="md-code-inline">lambertwbp(u, k) = lambertw(-1/e + u, k) + 1</code>, as in LambertW.jl. An answer such as <code class="md-code-inline">lambertw(1)</code> is built with LambertW.jl&#39;s <code class="md-code-inline">lambertw</code>, or the input package&#39;s own;</p>
+</li>
+<li><p>the polylogarithms of PolyLog.jl: <code class="md-code-inline">li0</code>, …, <code class="md-code-inline">li6</code> and <code class="md-code-inline">li(n, u)</code> for any integer order <code class="md-code-inline">n</code> (also <code class="md-code-inline">polylog(n, u)</code>), real for <code class="md-code-inline">u ≤ 1</code> (a rational function of <code class="md-code-inline">u</code> for <code class="md-code-inline">n ≤ 0</code>), for an argument that tends to <code class="md-code-inline">-∞</code> (by the inversion formula, <code class="md-code-inline">li3(u) = -log(-u)^3/6 - ⋯</code>), to 1 from below (<code class="md-code-inline">li3(u) = ζ(3) + ζ(2) μ + μ² (3/2 - log(-μ))/2 + ⋯</code>, <code class="md-code-inline">μ = log(u)</code>), or to a limit below 1; and their real parts, <code class="md-code-inline">reli1</code>, …, <code class="md-code-inline">reli4</code> and <code class="md-code-inline">reli(n, u)</code>, for any real argument. An answer such as <code class="md-code-inline">li3(1//2)</code> is built with the function as the input writes it (<code class="md-code-inline">li3</code>, <code class="md-code-inline">li(3, ⋅)</code> or <code class="md-code-inline">polylog(3, ⋅)</code>), else with PolyLog.jl&#39;s;</p>
 </li>
 <li><p><code class="md-code-inline">gamma</code>, <code class="md-code-inline">loggamma</code> and <code class="md-code-inline">factorial</code>, for an argument that tends to <code class="md-code-inline">+∞</code> (by Stirling&#39;s series), to a finite limit (by its Taylor series, or its Laurent series at a pole, so that <code class="md-code-inline">x*gamma(x)</code> tends to 1 at 0), or is constant. Coefficients such as <code class="md-code-inline">ψ(1/2)</code> come back as <code class="md-code-inline">polygamma(0, 1//2)</code>. <code class="md-code-inline">gamma(x + k)</code>, with <code class="md-code-inline">k</code> an integer, is reduced to <code class="md-code-inline">x (x + 1) ⋯ (x + k - 1) gamma(x)</code>, so that ratios such as <code class="md-code-inline">factorial(n + 1)/factorial(n)</code> cancel;</p>
 </li>
@@ -698,6 +700,6 @@ document.querySelectorAll('.md-math').forEach(function (el) {
 });</script>
   <script src="../siteinfo.js"></script>
   <script src="../../versions.js"></script>
-  <script src="../assets/materialdocs.js?v=6b200e70"></script>
+  <script src="../assets/materialdocs.js?v=a878ca88"></script>
 </body>
 </html>
