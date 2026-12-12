@@ -111,14 +111,14 @@ function resolve_hyp(h::Atom, x::Atom)
         elseif p == 2 && q == 1 && σ < 0
             a, b, c = as[1], as[2], bs[1]
             d = ratconst(subS(a, b))
-            u, iz = negS(z), powS(z, Q(-1))
+            u, zinv = negS(z), powS(z, Q(-1))
             # (1 - z)^(-a) F(a, c - b; c; z/(z - 1)), the argument tending to 1-
             (d !== nothing && isinteger(d)) &&
                 return mulS(mkpow(subS(oneS(), z), negS(a)), hyp2f1_one(a, subS(c, b), c, mulS(z, powS(subS(z, oneS()), Q(-1))), x))
             t1 = mulS(gratio([c, subS(b, a)], [b, subS(c, a)]),
-                      mulS(mkpow(u, negS(a)), mkhyp([a, addS(subS(a, c), oneS())], [addS(subS(a, b), oneS())], iz)))
+                      mulS(mkpow(u, negS(a)), mkhyp([a, addS(subS(a, c), oneS())], [addS(subS(a, b), oneS())], zinv)))
             t2 = mulS(gratio([c, subS(a, b)], [a, subS(c, b)]),
-                      mulS(mkpow(u, negS(b)), mkhyp([b, addS(subS(b, c), oneS())], [addS(subS(b, a), oneS())], iz)))
+                      mulS(mkpow(u, negS(b)), mkhyp([b, addS(subS(b, c), oneS())], [addS(subS(b, a), oneS())], zinv)))
             return addS(t1, t2)
         end
         σ > 0 && p == q + 1 && throw(GruntzError("hypergeometric function on its branch cut z > 1 is not real", :undefined))
