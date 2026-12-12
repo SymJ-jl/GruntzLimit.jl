@@ -22,4 +22,4 @@ makedocs(
     ],
 )
 
-deploydocs(repo = "github.com/jverzani/GruntzLimit.jl.git", devbranch = "main", push_preview = true)
+deploydocs(repo = "github.com/SymJ-jl/GruntzLimit.jl.git", devbranch = "main", push_preview = true)
