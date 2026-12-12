@@ -1,8 +1,8 @@
 # GruntzLimit
 
-[![Dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://jverzani.github.io/GruntzLimit.jl/dev/)
-[![Build Status](https://github.com/jverzani/GruntzLimit.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/jverzani/GruntzLimit.jl/actions/workflows/CI.yml?query=branch%3Amain)
-[![Limits, correct of 66: GruntzLimit 66, SymbolicLimits 37](https://img.shields.io/badge/limits%2C%20correct%20of%2066-GruntzLimit%2066%20%C2%B7%20SymbolicLimits%2037-2f8a4c)](https://rawcdn.githack.com/jverzani/GruntzLimit.jl/c09349412d1d95e7b4b8830551cbe885c7db9a1b/benchmark/limits/results/limits_comparison.html)
+[![Dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://symj-jl.github.io/GruntzLimit.jl/dev/)
+[![Build Status](https://github.com/SymJ-jl/GruntzLimit.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/SymJ-jl/GruntzLimit.jl/actions/workflows/CI.yml?query=branch%3Amain)
+[![Limits, correct of 66: GruntzLimit 66, SymbolicLimits 37](https://img.shields.io/badge/limits%2C%20correct%20of%2066-GruntzLimit%2066%20%C2%B7%20SymbolicLimits%2037-2f8a4c)](https://rawcdn.githack.com/SymJ-jl/GruntzLimit.jl/c09349412d1d95e7b4b8830551cbe885c7db9a1b/benchmark/limits/results/limits_comparison.html)
 
 
 Implementation of the Gruntz algorithm from (D. Gruntz, ["On Computing Limits in a Symbolic Manipulation System"](https://doi.org/10.3929/ethz-a-001631582), PhD thesis, ETH Zürich, 1996) for symbolic algebra systems in Julia supporting the `TermInterface` interface (such as [SymEngine.jl](https://github.com/symengine/SymEngine.jl), [SymbolicUtils.jl](https://github.com/JuliaSymbolics/SymbolicUtils.jl), [SimpleExpressions.jl](https://github.com/jverzani/SimpleExpressions.jl), ..., as well as Julia's own `Expr` objects) .
@@ -68,7 +68,7 @@ with parameters. SymbolicLimits handles only `+`, `*`, integer powers, `exp` and
 count on the badge is therefore for the problems rewritten in those terms (`u^v` as
 `exp(v*log(u))`, and so on), as a user might rewrite them.
 
-The [comparison](https://rawcdn.githack.com/jverzani/GruntzLimit.jl/c09349412d1d95e7b4b8830551cbe885c7db9a1b/benchmark/limits/results/limits_comparison.html)
+The [comparison](https://rawcdn.githack.com/SymJ-jl/GruntzLimit.jl/c09349412d1d95e7b4b8830551cbe885c7db9a1b/benchmark/limits/results/limits_comparison.html)
 has both runs of SymbolicLimits, and GruntzLimit with `Expr` and SymEngine terms too. See
 `benchmark/limits/README.md` to rerun it.
 

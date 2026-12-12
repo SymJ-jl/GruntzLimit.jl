@@ -8,6 +8,21 @@ jobs:
   TagBot:
     if: github.event_name == 'workflow_dispatch' || github.actor == 'JuliaTagBot'
     runs-on: ubuntu-latest
+    # The SymJ-jl org gives GITHUB_TOKEN read-only access by default; TagBot
+    # needs contents: write to create tags and releases.
+    permissions:
+      actions: read
+      checks: read
+      contents: write
+      deployments: read
+      issues: read
+      discussions: read
+      packages: read
+      pages: read
+      pull-requests: read
+      repository-projects: read
+      security-events: read
+      statuses: read
     steps:
       - uses: JuliaRegistries/TagBot@v1
         with:
