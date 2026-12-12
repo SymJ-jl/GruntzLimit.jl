@@ -797,6 +797,20 @@ function kauxPS(a::PS, ν::Sum, P::Q; alt::Bool = false)
     polyPS(powPS(a, Q(-1), P), coef, 0, P)
 end
 
+# jauxp_ν(v) ~ Σ_k (-1)^k a_2k(ν) v^-2k, jauxq_ν(v) ~ Σ_k (-1)^k a_(2k+1)(ν) v^-(2k+1)
+# (`odd`), a_k as for kaux (Hankel's expansion of besselj, see `resolve_besselj`)
+function jauxPS(a::PS, ν::Sum, P::Q, odd::Bool)
+    isempty(a.c) && throw(NeedMorePrecision())
+    sign(val(a)) < 0 ||
+        throw(GruntzError("jaux: the argument does not tend to infinity in the expansion variable"))
+    nu = ratconst(ν)::Q
+    function coef(j)
+        isodd(j) == odd || return Q(0)
+        Q(iseven(j ÷ 2) ? 1 : -1) * hankel_a(nu, j)
+    end
+    polyPS(powPS(a, Q(-1), P), coef, 0, P)
+end
+
 # lambertw(c + u), u -> 0. At c = 0, W(u) = sum_(n>=1) (-n)^(n-1) u^n / n!. Otherwise by
 # Taylor's series, from z (1 + W) W' = W: with W(c + h) = sum_n a_n h^n and
 # b_n = sum_(k=0..n) (δ_k0 + a_k) (n - k + 1) a_(n-k+1), c b_n + b_(n-1) = a_n. An
@@ -933,6 +947,7 @@ function series_atom(a::Atom, w::Atom, logw::Sum, P::Q, x::Atom)
     h === :besselj ? besseljPS(arg, a.args[2]::Sum, P) :
     h === :jred ? jredPS(arg, a.args[2]::Sum, P) :
     h === :iaux ? kauxPS(arg, a.args[2]::Sum, P; alt = true) :
+    h in (:jauxp, :jauxq) ? jauxPS(arg, a.args[2]::Sum, P, h === :jauxq) :
     h === :fracpart ? throw(GruntzError(OSC_MSG)) :        # bounded, decided by `bounded_limit`
     h === :igs ? igsPS(arg, a.args[2]::Sum, P) :
     h === :igz ? igzPS(arg, a.args[2]::Sum, P) :

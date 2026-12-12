@@ -128,6 +128,15 @@ function resolve_hyp(h::Atom, x::Atom)
                       mulS(mkpow(u, negS(b)), mkhyp([b, addS(subS(b, c), oneS())], [addS(subS(b, a), oneS())], zinv)))
             return addS(t1, t2)
         end
+        if p == 0 && q == 1
+            # 0F1(; b; z) = Γ(b) z^((1-b)/2) I_(b-1)(2√z), and Γ(b) y^((1-b)/2) J_(b-1)(2√y) at z = -y
+            b = bs[1]
+            ratconst(b) === nothing && unsupported("at $(σ > 0 ? "" : "-")∞ (a parameter not rational)")
+            y = σ > 0 ? z : negS(z)
+            ν, u = subS(b, oneS()), scaleS(powS(y, Q(1, 2)), Q(2))
+            k = mulS(mkgamma(b), mkpow(y, scaleS(ν, -Q(1, 2))))
+            return mulS(k, σ > 0 ? resolve_besseli(u, ν, x) : resolve_besselj(u, ν, x))
+        end
         σ > 0 && p == q + 1 && throw(GruntzError("hypergeometric function on its branch cut z > 1 is not real", :undefined))
         unsupported("at $(σ > 0 ? "" : "-")∞")
     end

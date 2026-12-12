@@ -70,6 +70,12 @@ function numval(a::Atom)
         ν, t = Float64(numval(a.args[2]::Sum)), Float64(v)
         J = BigFloat(SpecialFunctions.besselj(ν, t))
         return a.head === :besselj ? J : J / (v / 2)^BigFloat(ν)
+    elseif a.head in (:jauxp, :jauxq)       # from J and Y: P = √(πt/2) (J cos ω + Y sin ω), ...
+        ν, t = Float64(numval(a.args[2]::Sum)), Float64(v)
+        J, Y = SpecialFunctions.besselj(ν, t), SpecialFunctions.bessely(ν, t)
+        ω = t - ν * π / 2 - π / 4
+        k = sqrt(π * t / 2)
+        return BigFloat(a.head === :jauxp ? k * (J * cos(ω) + Y * sin(ω)) : k * (Y * cos(ω) - J * sin(ω)))
     elseif a.head === :uigamma
         return BigFloat(SpecialFunctions.gamma(Float64(v), Float64(numval(a.args[2]::Sum))))
     elseif a.head in (:erfcxre, :erfcxim)
