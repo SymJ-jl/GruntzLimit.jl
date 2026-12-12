@@ -1,7 +1,7 @@
 using GruntzLimit
 using Test
 using SpecialFunctions: erf, erfc
-import PolyLog, LambertW
+import PolyLog, LambertW, HypergeometricFunctions, SpecialFunctions
 
 include("test_Expr.jl")
 include("test_SymEngine.jl")

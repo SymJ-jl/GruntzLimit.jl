@@ -277,6 +277,16 @@ The operations understood are
   limit below 1; and their real parts, `reli1`, …, `reli4` and `reli(n, u)`, for any real
   argument. An answer such as `li3(1//2)` is built with the function as the input writes it
   (`li3`, `li(3, ⋅)` or `polylog(3, ⋅)`), else with PolyLog.jl's;
+* the hypergeometric functions of HypergeometricFunctions.jl, `_₁F₁(a, b, z)`,
+  `_₂F₁(a, b, c, z)`, `_₃F₂(a₁, a₂, a₃, b₁, b₂, z)` and `pFq((a₁, …), (b₁, …), z)`, with
+  parameters free of `x`. A series that terminates is a polynomial, equal upper and lower
+  parameters cancel (`_₁F₁(a, a, z) = exp(z)`), and at a point where the function is analytic
+  the limit is taken by its Taylor series (coefficients such as `_₂F₁(3//2, 4//3, 7//2, 1//2)`).
+  `_₁F₁` is taken at `±∞` by its asymptotic series (DLMF 13.7.2, with the real part of the
+  exponentially smaller term, so that `_₁F₁(1, 2, x) = (exp(x) - 1)/x` is exact); `_₂F₁` at
+  `1` from below and at `-∞` by the connection formulas, with their logarithmic forms when
+  `c - a - b` (at 1) or `a - b` (at `-∞`) is an integer (`_₂F₁(1, 1, 2, -x) = log(1 + x)/x`).
+  On the branch cut `z > 1` of `_₂F₁` and `_₃F₂` the function is not real;
 * `gamma`, `loggamma` and `factorial`, for an argument that tends to `+∞` (by Stirling's
   series), to a finite limit (by its Taylor series, or its Laurent series at a pole, so that
   `x*gamma(x)` tends to 1 at 0), or is constant. Coefficients such as `ψ(1/2)` come back as

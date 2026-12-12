@@ -75,6 +75,7 @@ function from_term(t)::Sum
         if !isempty(args)
             length(args) == 1 && opname(op_or_name(t)) === :abs && has_rpow(args[1]) &&
                 return abs_term(args[1])
+            length(args) == 3 && opname(op_or_name(t)) === :pFq && return pfq_term(args)
             return apply_op(op_or_name(t), Sum[from_term(a) for a in args])
         end
     end
@@ -82,6 +83,14 @@ function from_term(t)::Sum
     t isa Symbol && haskey(EXPR_CONSTANTS, t) && return from_number(EXPR_CONSTANTS[t])
     v = leaf_number(t)
     v === nothing ? leafS(t) : v
+end
+
+# pFq(a, b, z), the parameters a and b tuples (or `Expr` tuples, or vectors)
+function pfq_term(args)
+    elems(t) = t isa Union{Tuple,AbstractVector} ? collect(t) :
+               (t isa Expr && t.head in (:tuple, :vect)) ? t.args :
+               throw(GruntzError("pFq: the parameters must be given as tuples"))
+    mkhyp(Sum[from_term(u) for u in elems(args[1])], Sum[from_term(u) for u in elems(args[2])], from_term(args[3]))
 end
 
 # k for a name such as li3 (prefix "li"), or nothing
@@ -198,6 +207,9 @@ function apply_op(op, a::Vector{Sum})
     elseif n === :lambertwbp && (na == 1 || (na == 2 && ratconst(a[2]) in (0, -1)))   # W_k(-1/e + u) + 1
         v = subS(a[1], mkexp(constS(Q(-1))))
         addS(na == 1 || ratconst(a[2]) == 0 ? mklambertw(v) : mklambertwm1(v), oneS())
+    elseif (pq = hyp_name(n)) !== nothing && na == sum(pq) + 1      # _₂F₁(a, b, c, z), ...
+        p, q = pq
+        mkhyp(a[1:p], a[p+1:p+q], a[end])
     elseif n === :gamma && na == 1
         mkgamma(a[1])
     elseif n === :gamma && na == 2                    # the upper incomplete gamma function
