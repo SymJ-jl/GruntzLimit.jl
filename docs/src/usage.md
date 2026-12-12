@@ -265,9 +265,18 @@ The operations understood are
   `1/(2 + 0im) = 1/2 - 0im`);
 * the error function `erf` and `erfc`, as in SpecialFunctions.jl, and `erf(u, v) = erf(v) - erf(u)`;
 * `lambertw`, the principal branch of Lambert's W function (also written `lambertw(u, 0)`),
-  for an argument that tends to `+∞` (`W(u) = log(u) - log(log(u)) + …`) or to a limit above
-  the branch point `-1/e`. An answer such as `lambertw(1)` is built with the `lambertw` of
-  the input's package;
+  for an argument that tends to `+∞` (`W(u) = log(u) - log(log(u)) + …`) or to a limit at or
+  above the branch point `-1/e` (`W(-1/e + t) = -1 + √(2et) - ⋯`); the lower branch
+  `lambertw(u, -1)`, for `-1/e ≤ u < 0` (it tends to `-∞` as `u → 0⁻`); and
+  `lambertwbp(u, k) = lambertw(-1/e + u, k) + 1`, as in LambertW.jl. An answer such as
+  `lambertw(1)` is built with LambertW.jl's `lambertw`, or the input package's own;
+* the polylogarithms of PolyLog.jl: `li0`, …, `li6` and `li(n, u)` for any integer order `n`
+  (also `polylog(n, u)`), real for `u ≤ 1` (a rational function of `u` for `n ≤ 0`), for an
+  argument that tends to `-∞` (by the inversion formula, `li3(u) = -log(-u)^3/6 - ⋯`), to 1
+  from below (`li3(u) = ζ(3) + ζ(2) μ + μ² (3/2 - log(-μ))/2 + ⋯`, `μ = log(u)`), or to a
+  limit below 1; and their real parts, `reli1`, …, `reli4` and `reli(n, u)`, for any real
+  argument. An answer such as `li3(1//2)` is built with the function as the input writes it
+  (`li3`, `li(3, ⋅)` or `polylog(3, ⋅)`), else with PolyLog.jl's;
 * `gamma`, `loggamma` and `factorial`, for an argument that tends to `+∞` (by Stirling's
   series), to a finite limit (by its Taylor series, or its Laurent series at a pole, so that
   `x*gamma(x)` tends to 1 at 0), or is constant. Coefficients such as `ψ(1/2)` come back as

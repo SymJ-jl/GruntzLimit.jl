@@ -510,6 +510,79 @@ function li2PS(a::PS, P::Q)
     addPS(polyPS(u, coef, 1, P), constPS(mkli2(c0)))
 end
 
+# Li_n(c + u), n >= 3, u -> 0, c < 1. At c = 0, Σ u^k/k^n; otherwise in μ = log(1 + u/c),
+# as (z d/dz) Li_n = Li_(n-1): Li_n(c e^μ) = Σ_k Li_(n-k)(c) μ^k/k!, the orders below 2
+# elementary (see `mkpolylog`). An argument that tends to 1 or to ±oo was rewritten (see
+# `resolve_polylog`).
+function linPS(a::PS, n::Int, P::Q)
+    isempty(a.c) && throw(NeedMorePrecision())
+    sign(val(a)) < 0 && throw(GruntzError("internal error: polylog of an unbounded argument"))
+    c0, u = const_and_rest(a)
+    isempty(c0.t) && return polyPS(u, k -> k == 0 ? Q(0) : inv(Q(k)^n), 1, P)
+    ratconst(c0) == 1 && throw(GruntzError("internal error: polylog at its branch point 1"))
+    μ = polyPS(scalePS(u, powS(c0, Q(-1))), k -> Q((-1)^(k + 1)) // k, 1, P)
+    coef(k) = scaleS(mkpolylog(n - k, c0), inv(Q(factorial(big(k)))))
+    addPS(polyPS(μ, coef, 1, P), constPS(mklin(n, c0)))
+end
+
+# linrem(n, μ), μ -> 0: Σ_(k ≠ n-1) ζ(n - k) μ^k/k! + H_(n-1) μ^(n-1)/(n-1)! (see `mklinrem`)
+function linremPS(a::PS, n::Int, P::Q)
+    isempty(a.c) && throw(NeedMorePrecision())
+    sign(val(a)) > 0 || throw(GruntzError("internal error: linrem of an argument that does not tend to 0"))
+    H = sum(Q(1) // j for j in 1:n-1)
+    coef(k) = k == n - 1 ? constS(H / factorial(big(k))) :
+                           scaleS(mkzeta(constS(Q(n - k))), inv(Q(factorial(big(k)))))
+    addPS(polyPS(a, coef, 1, P), constPS(mkzeta(constS(Q(n)))))
+end
+
+# wbp(p) = W(-1/e + p²/(2e)) + 1 = Σ_(k>=1) μ_k p^k, p -> 0 (Corless et al. 1996, (4.22)):
+# μ_0 = -1, μ_1 = 1, α_0 = 2, α_1 = -1, α_k = Σ_(j=2..k-1) μ_j μ_(k+1-j),
+# μ_k = (k-1)/(k+1) (μ_(k-2)/2 + α_(k-2)/4) - α_k/2 - μ_(k-1)/(k+1)
+const WBP_MU = Q[-1, 1]
+const WBP_ALPHA = Q[2, -1]
+function wbp_coef(k::Int)
+    while length(WBP_MU) <= k
+        m = length(WBP_MU)
+        α = sum((WBP_MU[j+1] * WBP_MU[m+2-j] for j in 2:m-1); init = Q(0))
+        push!(WBP_ALPHA, α)
+        push!(WBP_MU, Q(m - 1) // (m + 1) * (WBP_MU[m-1] / 2 + WBP_ALPHA[m-1] / 4) - α / 2 - WBP_MU[m] / (m + 1))
+    end
+    WBP_MU[k+1]
+end
+function wbpPS(a::PS, P::Q)
+    isempty(a.c) && throw(NeedMorePrecision())
+    sign(val(a)) > 0 || throw(GruntzError("internal error: wbp of an argument that does not tend to 0"))
+    polyPS(a, wbp_coef, 1, P)
+end
+
+# wexpm(L) = W_(-1)(-exp(-L)), L -> +oo: -V with V - log(V) = L, by the series of `wexpPS`
+# for W_(-1)(z) in L1 = log(-z) = -L, L2 = log(-L1) = log(L):
+#   W_(-1) = -L - l + Σ_(k>=1) (-1)^k L^(-k) Σ_(m=1..k) c_(k-m,m) l^m,  l = log(L)
+function wexpmPS(a::PS, logw::Sum, P::Q)
+    isempty(a.c) && throw(NeedMorePrecision())
+    sign(val(a)) < 0 || throw(GruntzError("internal error: wexpm of a bounded argument"))
+    Li = powPS(a, Q(-1), P)
+    l = logPS(a, logw, P)
+    v = val(Li)
+    K = israt(v) ? Int(ceil(BigInt, P / v.q)) : 4
+    acc = scalePS(addPS(a, l), negS(oneS()))
+    israt(v) || (acc = PS(acc.c, pmin(acc.prec, Prec(v * Q(K + 1)))))
+    acc = PS(acc.c, pmin(acc.prec, Prec(Ex(P))))
+    Lk = onePS()
+    for k in 1:K
+        Lk = mulPS(Lk, Li)
+        poly = PS(Dict{Ex,Sum}(), HUGE_P)
+        lm = onePS()
+        for m in 1:k
+            lm = mulPS(lm, l)
+            c = Q((-1)^(k - m) * stirling1(k, k - m + 1)) // factorial(big(m))
+            poly = addPS(poly, scalePS(lm, constS(c)))
+        end
+        acc = addPS(acc, scalePS(mulPS(Lk, poly), constS(Q((-1)^k))))
+    end
+    acc
+end
+
 # igs(s, z) = Σ_(k>=0) z^k/(s (s+1)...(s+k)), s -> +oo, z constant: with t = 1/s, the
 # term k is z^k Π_(j=0..k) t/(1 + j t), of order t^(k+1)
 function igsPS(a::PS, z::Sum, P::Q)
@@ -728,12 +801,17 @@ end
 # Taylor's series, from z (1 + W) W' = W: with W(c + h) = sum_n a_n h^n and
 # b_n = sum_(k=0..n) (δ_k0 + a_k) (n - k + 1) a_(n-k+1), c b_n + b_(n-1) = a_n. An
 # argument that tends to +oo was rewritten with wexp.
-function lambertwPS(a::PS, P::Q)
+# The same recurrence gives W_(-1)(c + u), c in (-1/e, 0) (`branch` -1).
+function lambertwPS(a::PS, P::Q; branch::Int = 0)
     isempty(a.c) && throw(NeedMorePrecision())
     sign(val(a)) < 0 && throw(GruntzError("internal error: lambertw of an unbounded argument"))
     c0, u = const_and_rest(a)
-    isempty(c0.t) && return polyPS(u, n -> n == 0 ? Q(0) : Q(big(-n)^(n - 1)) // factorial(big(n)), 1, P)
-    W0 = mklambertw(c0)
+    if branch == 0
+        isempty(c0.t) && return polyPS(u, n -> n == 0 ? Q(0) : Q(big(-n)^(n - 1)) // factorial(big(n)), 1, P)
+    else
+        isempty(c0.t) && throw(GruntzError("internal error: lambertw(u, -1) at u = 0"))
+    end
+    W0 = branch == 0 ? mklambertw(c0) : mklambertwm1(c0)
     ic, iw = powS(c0, Q(-1)), powS(addS(oneS(), W0), Q(-1))
     A, B = Sum[W0], Sum[]
     function coef(n)
@@ -832,6 +910,13 @@ function series_atom(a::Atom, w::Atom, logw::Sum, P::Q, x::Atom)
     h === :bigO ? bigOPS(arg) :
     h === :psiaux ? psiauxPS(arg, Int(ratconst(a.args[2]::Sum)::Q), P) :
     h === :wexp ? wexpPS(arg, logw, P) :
+    h === :lambertwm1 ? lambertwPS(arg, P; branch = -1) :
+    h === :wexpm ? wexpmPS(arg, logw, P) :
+    h === :wbp ? wbpPS(arg, P) :
+    h === :lin ? linPS(arg, Int(ratconst(a.args[2]::Sum)::Q), P) :
+    h === :linrem ? linremPS(arg, Int(ratconst(a.args[2]::Sum)::Q), P) :
+    h === :reli ? (isempty(const_and_rest(arg)[2].c) ? constPS(atomS(a)) :
+                   throw(GruntzError("internal error: reli not resolved"))) :
     h in (:fsi, :gsi, :dawson, :eiaux, :airyp, :airyq, :airyr, :airys) ? auxPS(h, arg, P) :
     h in (:sinint, :cosint, :erfi, :expinti) ? specialPS(h, arg, logw, P) :
     h === :clausen2 ? clausen2PS(arg, logw, P) :

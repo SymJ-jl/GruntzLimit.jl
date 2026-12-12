@@ -1,4 +1,6 @@
 [deps]
+LambertW = "984bce1d-4616-540c-a9ee-88d1112d94c9"
+PolyLog = "85e3b03c-9856-11eb-0374-4dc1f8670e7f"
 SimpleExpressions = "deba94f7-f32a-40ad-b45e-be020a5ded2f"
 SpecialFunctions = "276daf66-3868-5448-9aa4-cd146d93841b"
 SymEngine = "123dc426-2d89-5057-bbad-38513e3affd8"

@@ -41,9 +41,9 @@ Operations understood (given as `Function`s; `Symbol` names are accepted too):
 `asin acos atan asec acsc acot`, the hyperbolic `sinh cosh tanh sech csch coth` and
 their inverses `asinh acosh atanh asech acsch acoth`, `erf erfc` (as defined by
 SpecialFunctions.jl), `gamma loggamma factorial` for an argument that tends to `+∞`
-or to a finite limit, `digamma trigamma polygamma(k, u)` likewise, `binomial` (as a ratio of gammas, a polynomial when the second argument, or the difference of the two, is an integer), `sinint cosint erfi`, `expinti`, `clausen2`, the dilogarithm `li2` (real for `u <= 1`; also `polylog(2, u)` or `li(2, u)`, with `li0`, `li1` and their two-argument forms), `besselk(ν, u)` and
+or to a finite limit, `digamma trigamma polygamma(k, u)` likewise, `binomial` (as a ratio of gammas, a polynomial when the second argument, or the difference of the two, is an integer), `sinint cosint erfi`, `expinti`, `clausen2`, the polylogarithms of PolyLog.jl, `li0` ... `li6` and `li(n, u)` or `polylog(n, u)` of any integer order (real for `u <= 1`), and their real parts `reli1` ... `reli4`, `reli(n, u)`, `besselk(ν, u)` and
 `besseli(ν, u)` (rational ν), `besselj(ν, u)` at a finite limit, `zeta` (Riemann's, at a finite limit: exact at the integers, its pole at 1), `airyai airybi airyaiprime airybiprime` of an argument that is positive near the limit point or tends to `±∞`, `lambertw` (the
-principal branch, also `lambertw(u, 0)`), `erf(u, v) = erf(v) - erf(u)`, and `min max` (of any
+principal branch, also `lambertw(u, 0)`, and the branch `lambertw(u, -1)`; `lambertwbp`), `erf(u, v) = erf(v) - erf(u)`, and `min max` (of any
 number of arguments). Complex expressions (with `im`) are split into real and imaginary
 parts, for arithmetic, `exp`, `log`, powers, `sin`, `cos`, `atan` and functions written with
 them; `cosint`, `besselk` and `besseli` of a negative argument take their principal values, as do `log` and fractional or irrational constant powers of an argument in `x` that is negative near the limit point, and `asin acos asec acsc acosh atanh asech acoth` of an argument in `x`, with the values of Julia's functions at `u + 0im` on their branch cuts (`acosh(u) = i acos(u)` for `-1 < u < 1`, `acos(u) = -i acosh(u)` for `u > 1`). A power `c^u` of a negative constant `c` is taken, where `u` tends
@@ -60,6 +60,8 @@ module GruntzLimit
 using TermInterface: iscall, operation, arguments, maketerm
 using ScopedValues: ScopedValue, with
 import SpecialFunctions
+import PolyLog
+import LambertW
 
 export gruntz_limit, gruntz_cases, GruntzError
 # LimitCases and CaseCondition are public types, not exported

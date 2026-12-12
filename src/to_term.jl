@@ -10,7 +10,8 @@ const OPS = Dict{Symbol,Function}(:+ => +, :* => *, :^ => ^, :exp => exp, :log =
                                   :dawson => SpecialFunctions.dawson,
                                   :expinti => SpecialFunctions.expinti, :besselk => SpecialFunctions.besselk,
                                   :besseli => SpecialFunctions.besseli, :besselj => SpecialFunctions.besselj,
-                                  :polygamma => SpecialFunctions.polygamma, :clausen2 => clausen2, :li2 => li2,
+                                  :polygamma => SpecialFunctions.polygamma, :clausen2 => clausen2, :li2 => PolyLog.li2,
+                                  :lambertw => LambertW.lambertw,
                                   :uigamma => SpecialFunctions.gamma,
                                   :zeta => SpecialFunctions.zeta, :polygammav => SpecialFunctions.polygamma,
                                   :airyai => SpecialFunctions.airyai, :airybi => SpecialFunctions.airybi,
@@ -63,7 +64,7 @@ function root_power(mt, n, e)
     root === nothing ? nothing : isone(numerator(e)) ? root : root^numerator(e)
 end
 
-expr_build(op, args...) = Expr(:call, nameof(op), args...)
+expr_build(op, args...) = Expr(:call, op isa Symbol ? op : nameof(op), args...)
 
 # Term types that are neither numbers nor callable (SymbolicUtils): a call on
 # plain numbers only is built with `maketerm` for the type of the variable, which
@@ -117,7 +118,8 @@ end
 
 # `build(op, args...)` constructs a compound term; `lift(v)` turns plain Julia
 # numbers (and π) into the symbolic package's own number type.
-# `ops` holds functions taken from the input that the package does not supply (lambertw).
+# `ops` holds functions taken from the input, by name, that results are built with in
+# preference to the package's own (lambertw, the polylogarithms; see `input_ops`).
 struct Builder
     build::Any
     lift::Any
@@ -126,27 +128,42 @@ end
 Builder(build, lift) = Builder(build, lift, Dict{Symbol,Any}())
 mk(bd::Builder, name::Symbol, args) = bd.build(get(() -> OPS[name], bd.ops, name), args...)
 
-# A placeholder for the Lambert W function, named so that `Expr` results print it: results
-# are built with the function found in the input (see `input_ops`).
-function lambertw end
-OPS[:lambertw] = lambertw
+# the names of the functions taken from the input (SymEngine's lambertw; the polylogarithms
+# as written: li3(u), li(3, u), polylog(3, u) or reli2(u))
+const INPUT_OPS = r"^(lambertw|li\d*|reli\d*|polylog)$"
 
-# the functions of the input that the package does not supply, by name
+# the functions of the input that results are built with, by name
 function input_ops(f)
     ops = Dict{Symbol,Any}()
     function walk(t)
         safe_iscall(t) || return
         op = op_or_name(t)
-        if op isa Function && nameof(op) === :lambertw
-            ops[:lambertw] = op
-        elseif op === :lambertw && !(t isa Expr)     # SymEngine gives no operation: its module's
-            m = parentmodule(typeof(t))
-            isdefined(m, :lambertw) && getfield(m, :lambertw) isa Function && (ops[:lambertw] = getfield(m, :lambertw))
+        if op isa Function && occursin(INPUT_OPS, String(nameof(op)))
+            ops[nameof(op)] = op
+        elseif op isa Symbol && occursin(INPUT_OPS, String(op))
+            if t isa Expr
+                ops[op] = op                       # built by name (see `expr_build`)
+            else                                   # SymEngine gives no operation: its module's
+                m = parentmodule(typeof(t))
+                isdefined(m, op) && getfield(m, op) isa Function && (ops[op] = getfield(m, op))
+            end
         end
         foreach(walk, arguments(t))
     end
     walk(f)
     ops
+end
+
+# Li_n(u), or (`re`) its real part, as the input writes it (li3(u), li(3, u), polylog(3, u)),
+# otherwise by PolyLog's functions: li0 ... li6 and reli1 ... reli4, li(n, u) and reli(n, u)
+function polylog_term(b, n::Int, u, re::Bool)
+    pre = re ? "reli" : "li"
+    nm, gen = Symbol(pre, n), Symbol(pre)
+    haskey(b.ops, nm) && return b.build(b.ops[nm], u)
+    haskey(b.ops, gen) && return b.build(b.ops[gen], n, u)
+    !re && haskey(b.ops, :polylog) && return b.build(b.ops[:polylog], n, u)
+    (re ? 1 <= n <= 4 : 0 <= n <= 6) && return b.build(getfield(PolyLog, nm), u)
+    b.build(re ? PolyLog.reli : PolyLog.li, n, u)
 end
 
 fitint(n::BigInt) = typemin(Int) <= n <= typemax(Int) ? Int(n) : n
@@ -160,6 +177,9 @@ atom_term(b, a::Atom) =
     a.kind === :leaf ? (a.head isa Union{AbstractIrrational,Complex} ? b.lift(a.head) : a.head) :
     a.kind === :base ? to_term(b, a.args[1]::Sum) :
     a.head === :wexp ? mk(b, :lambertw, Any[mk(b, :exp, Any[to_term(b, a.args[1]::Sum)])]) :
+    a.head === :lambertwm1 ? mk(b, :lambertw, Any[to_term(b, a.args[1]::Sum), -1]) :
+    a.head === :li2 ? polylog_term(b, 2, to_term(b, a.args[1]::Sum), false) :
+    a.head in (:lin, :reli) ? polylog_term(b, Int(ratconst(a.args[2]::Sum)::Q), to_term(b, a.args[1]::Sum), a.head === :reli) :
     a.head in (:besselk, :besseli, :besselj, :polygamma, :polygammav) ? mk(b, a.head, Any[to_term(b, a.args[2]::Sum), to_term(b, a.args[1]::Sum)]) :
     a.head === :uigamma ? mk(b, a.head, Any[to_term(b, a.args[1]::Sum), to_term(b, a.args[2]::Sum)]) :
     mk(b, a.head, Any[to_term(b, a.args[1]::Sum)])

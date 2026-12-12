@@ -603,6 +603,44 @@ ev(r; a = 2.0, b = 3.0) = eval(:(let a = $a, b = $b; $r end))
         @test GruntzLimit.li2(-0.7) ≈ -0.6051584023377052
     end
 
+    @testset "polylogarithms of any order (PolyLog)" begin
+        # at a finite point: Li_n(c e^μ) = Σ Li_(n-k)(c) μ^k/k!
+        @test string(gruntz_limit(:(li3(x)), :x, 1//2)) == "li3(1//2)"
+        @test string(gruntz_limit(:((li3(x) - li3(1//2))/(x - 1//2)), :x, 1//2)) == "1//6 * π ^ 2 + -1 * log(2) ^ 2"
+        @test gruntz_limit(:((li5(x) - x)/x^2), :x, 0) == 1//32
+        @test gruntz_limit(:(li3(sin(x))/x), :x, 0) == 1
+        @test gruntz_limit(:(polylog(3, x)/x), :x, 0) == 1
+        @test string(gruntz_limit(:(li3(x)), :x, -1)) == "-3//4 * zeta(3)"
+        # at 1: ζ(n), with the singular term μ^(n-1) log(-μ)/(n-1)!
+        @test gruntz_limit(:(li(3, x)), :x, 1; dir = :-) == :(zeta(3))
+        @test string(gruntz_limit(:((li3(x) - zeta(3))/(1 - x)), :x, 1; dir = :-)) == "-1//6 * π ^ 2"
+        @test gruntz_limit(:((li3(x) - zeta(3) - (x - 1)*pi^2/6)/((1 - x)^2*log(1 - x))), :x, 1; dir = :-) == -1//2
+        @test gruntz_limit(:(li3(1 - exp(-x))), :x) == :(zeta(3))
+        @test string(gruntz_limit(:(li6(1 - 1/x)), :x)) == "1//945 * π ^ 6"
+        # at -oo, by the inversion formula
+        @test gruntz_limit(:(li3(x)/log(-x)^3), :x, -Inf) == -1//6
+        @test string(gruntz_limit(:(li4(-x) + log(x)^4/24 + pi^2*log(x)^2/12), :x)) == "-7//360 * π ^ 4"
+        @test gruntz_limit(:(li(7, -x)/log(x)^7), :x) == -1//5040
+        @test gruntz_limit(:(li3(exp(-x))*exp(x)), :x) == 1
+        # not real above 1
+        @test_throws GruntzError gruntz_limit(:(li3(x)), :x, 1; dir = :+)
+        @test_throws GruntzError gruntz_limit(:(li3(x)), :x)
+        @test [join(string.(c.first), ", ") => string(c.second) for c in gruntz_cases(:(li3(a*x)), :x, 1)] ==
+              ["a < 1" => "li3(a)", "a >= 1" => "undefined"]
+        # negative orders: rational functions
+        @test gruntz_limit(:(li(-2, x)), :x, 1//2) == 6
+        @test gruntz_limit(:(li(-1, x)*(1 - x)^2), :x, 1; dir = :-) == 1
+        @test gruntz_limit(:(li(-3, 1 - 1/x)/x^4), :x) == 6
+        # the real part, reli, defined above 1 too
+        @test gruntz_limit(:(reli3(x)/log(x)^3), :x) == -1//6
+        @test string(gruntz_limit(:(reli2(x)), :x, 1; dir = :+)) == "1//6 * π ^ 2"
+        @test gruntz_limit(:(reli3(x)), :x, 1) == :(zeta(3))
+        @test string(gruntz_limit(:((reli3(x) - zeta(3))/(x - 1)), :x, 1)) == "1//6 * π ^ 2"
+        @test gruntz_limit(:(reli1(x)), :x, 2) == 0
+        r = gruntz_limit(:(reli(4, x)), :x, 2)
+        @test eval(:(let li4 = PolyLog.li4; $r end)) ≈ PolyLog.reli4(2.0)
+    end
+
     @testset "digamma and polygamma" begin
         g = Base.MathConstants.eulergamma
         val(r) = eval(:(let γ = $g; $r end))
@@ -779,6 +817,30 @@ ev(r; a = 2.0, b = 3.0) = eval(:(let a = $a, b = $b; $r end))
         @test eval(:(let lambertw = _ -> $W1; $r end)) ≈ W1/(1 + W1)
         @test_throws GruntzError gruntz_limit(:(lambertw(x)), :x, -Inf)
         @test_throws GruntzError gruntz_limit(:(lambertw(x)), :x, -1)
+        # at the branch point -1/e: W(-1/e + p²/(2e)) = -1 + p - p²/3 + ...
+        @test gruntz_limit(:(lambertw(x)), :x, :(-exp(-1)); dir = :+) == -1
+        @test string(gruntz_limit(:((lambertw(x - exp(-1)) + 1)/sqrt(x)), :x, 0; dir = :+)) == "sqrt(2) * sqrt(exp(1))"
+        @test string(gruntz_limit(:(lambertwbp(x)/sqrt(x)), :x, 0; dir = :+)) == "sqrt(2) * sqrt(exp(1))"
+        @test string(gruntz_limit(:((lambertwbp(x) - sqrt(2*exp(1)*x))/x), :x, 0; dir = :+)) == "-2//3 * exp(1)"
+        @test_throws GruntzError gruntz_limit(:(lambertw(x - exp(-1))), :x, 0; dir = :-)
+        @test GruntzLimit.wbp_coef.(2:5) == [-1//3, 11//72, -43//540, 769//17280]
+    end
+
+    @testset "lambertw, the branch k = -1" begin
+        @test gruntz_limit(:(lambertw(x, -1)), :x, 0; dir = :-) == -Inf
+        @test gruntz_limit(:(lambertw(x, -1)/log(-x)), :x, 0; dir = :-) == 1
+        @test gruntz_limit(:(lambertw(x, -1) - log(-x) + log(-log(-x))), :x, 0; dir = :-) == 0
+        @test gruntz_limit(:(lambertw(x, -1)*exp(lambertw(x, -1))/x), :x, 0; dir = :-) == 1
+        @test string(gruntz_limit(:(lambertw(x, -1)), :x, -1//5)) == "lambertw(-1//5, -1)"
+        r = gruntz_limit(:((lambertw(x, -1) - lambertw(-1//5, -1))/(x + 1//5)), :x, -1//5; dir = :both)
+        W = LambertW.lambertw(-0.2, -1)
+        @test eval(:(let lambertw = (z, k) -> $W; $r end)) ≈ W/(-0.2*(1 + W))
+        @test gruntz_limit(:(lambertw(x, -1)), :x, :(-exp(-1)); dir = :+) == -1
+        @test string(gruntz_limit(:((lambertw(x - exp(-1), -1) + 1)/sqrt(x)), :x, 0; dir = :+)) == "-1 * sqrt(2) * sqrt(exp(1))"
+        @test string(gruntz_limit(:(lambertwbp(x, -1)/sqrt(x)), :x, 0; dir = :+)) == "-1 * sqrt(2) * sqrt(exp(1))"
+        @test gruntz_limit(:(lambertw(x*exp(x), -1)), :x, -2) == -2
+        @test_throws GruntzError gruntz_limit(:(lambertw(x, -1)), :x, 0; dir = :+)
+        @test_throws GruntzError gruntz_limit(:(lambertw(x, -1)), :x, -1)
     end
 
     @testset "erf with two arguments" begin

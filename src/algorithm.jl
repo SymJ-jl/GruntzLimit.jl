@@ -226,7 +226,7 @@ end
 # exponential takes part in the mrv comparisons (as in SymPy's gruntz).
 function resolve_piecewise(e::Sum, x::Atom)
     function res(a::Atom)
-        (a.kind === :fun && a.head in (:abs, :sign, :floor, :erf, :gamma, :sinint, :cosint, :erfi, :altsign, :lambertw, :carg, :expinti, :besselk, :besseli, :besselj, :airyai, :airybi, :airyaiprime, :airybiprime, :zeta, :polygamma, :polygammav, :cbrt, :li2, :uigamma)) ||
+        (a.kind === :fun && a.head in (:abs, :sign, :floor, :erf, :gamma, :sinint, :cosint, :erfi, :altsign, :lambertw, :carg, :expinti, :besselk, :besseli, :besselj, :airyai, :airybi, :airyaiprime, :airybiprime, :zeta, :polygamma, :polygammav, :cbrt, :li2, :uigamma, :lin, :reli, :lambertwm1)) ||
             return nothing
         a.head === :uigamma && return subs_atoms(resolve_uigamma(subs_atoms(a.args[1]::Sum, res), subs_atoms(a.args[2]::Sum, res), x), res)
         a.head === :carg && return resolve_carg(subs_atoms(a.args[1]::Sum, res), subs_atoms(a.args[2]::Sum, res), x)
@@ -251,6 +251,8 @@ function resolve_piecewise(e::Sum, x::Atom)
         a.head === :erf && return resolve_erf(u, x)
         a.head === :cbrt && return subs_atoms(resolve_cbrt(u, x), res)
         a.head === :li2 && return resolve_li2(u, x)
+        a.head in (:lin, :reli) && return resolve_polylog(Int(ratconst(a.args[2]::Sum)::Q), u, x, a.head === :reli)
+        a.head === :lambertwm1 && return resolve_lambertwm1(u, x)
         sg = hasleaf(u, x.key) ? try
             sgn(u, x)
         catch err
@@ -329,6 +331,35 @@ function resolve_li2(u::Sum, x::Atom)
     subS(subS(scaleS(p2, Q(1) // 6), mulS(mklog(u), mklog(t))), mkli2(t))
 end
 
+# Li_n(u), n >= 3, or (`re`) the real part of Li_n(u), n >= 2. For u -> ±oo, by the
+# inversion formula (see `polylog_inversion`), of Li_n(1/u); Li_n(u) is not real for u > 1.
+# For u -> 1, with μ = log(u) -> 0, Li_n(e^μ) = linrem(n, μ) - μ^(n-1)/(n-1)! log(-μ) (log|μ|
+# for the real part), linrem having a Taylor series in μ (see `linremPS`). For u tending to
+# a number above 1, the real part by the inversion formula; below 1, by `linPS`.
+function resolve_polylog(n::Int, u::Sum, x::Atom, re::Bool)
+    hasleaf(u, x.key) || return re ? mkreli(n, u) : mklin(n, u)
+    notreal() = throw(GruntzError("li$n of a number above 1 is not real", :undefined))
+    inv_u = mkpolylog(n, powS(u, Q(-1)))
+    sg = Q((-1)^n)
+    L = limitinf(u, x)
+    if L isa Infinity
+        signof(L) < 0 && return subS(polylog_inversion(n, mklog(negS(u)), true), scaleS(inv_u, sg))
+        re || notreal()
+        return subS(polylog_inversion(n, mklog(u), false), scaleS(inv_u, sg))
+    end
+    s = csign(subS(oneS(), L))
+    s > 0 && return mkpolylog(n, u)
+    if s < 0
+        re || notreal()
+        return subS(polylog_inversion(n, mklog(u), false), scaleS(inv_u, sg))
+    end
+    t = sgn(subS(oneS(), u), x)
+    t > 0 || re || notreal()
+    μ = mklog(u)
+    l = mklog(t > 0 ? negS(μ) : μ)
+    subS(mklinrem(n, μ), scaleS(mulS(powS(μ, Q(n - 1)), l), inv(Q(factorial(big(n - 1))))))
+end
+
 function resolve_erf(u::Sum, x::Atom)
     hasleaf(u, x.key) || return mkerf(u)
     L = limitinf(u, x)
@@ -355,9 +386,36 @@ function resolve_lambertw(u::Sum, x::Atom)
         return mkwexp(mklog(u))
     end
     s = csign(addS(L, mkexp(constS(Q(-1)))))
-    s == 0 && throw(GruntzError("lambertw at its branch point -1/e is not supported"))
     s < 0 && throw(GruntzError("lambertw of a number below -1/e is not real", :undefined))
+    s == 0 && return subS(mkwbp(lambertw_bp(u, x)), oneS())
     mklambertw(u)
+end
+
+# p = sqrt(2 (1 + e u)) for u -> -1/e, the branch point of lambertw: W(u) = wbp(p) - 1 and
+# W_(-1)(u) = wbp(-p) - 1 (see `wbpPS`). u must be above -1/e.
+function lambertw_bp(u::Sum, x::Atom)
+    d = addS(oneS(), mulS(mkexp(oneS()), u))
+    sgn(d, x) > 0 || throw(GruntzError("lambertw of a number below -1/e is not real", :undefined))
+    powS(scaleS(d, Q(2)), Q(1) // 2)
+end
+
+# lambertw(u, -1), the branch W_(-1), real for -1/e <= u < 0. For u -> 0-, wexpm(-log(-u))
+# (see `wexpmPS`); at -1/e, by the series at the branch point; otherwise by Taylor's series.
+function resolve_lambertwm1(u::Sum, x::Atom)
+    hasleaf(u, x.key) || return mklambertwm1(u)
+    notreal() = throw(GruntzError("lambertw(u, -1) is real only for -1/e <= u < 0", :undefined))
+    L = limitinf(u, x)
+    L isa Infinity && notreal()
+    s0 = csign(L)
+    s0 > 0 && notreal()
+    if s0 == 0
+        sgn(u, x) < 0 || notreal()
+        return mkwexpm(negS(mklog(negS(u))))
+    end
+    s = csign(addS(L, mkexp(constS(Q(-1)))))
+    s < 0 && notreal()
+    s == 0 && return subS(mkwbp(negS(lambertw_bp(u, x))), oneS())
+    mklambertwm1(u)
 end
 
 # gamma(u), for u -> +oo, by Stirling's formula: exp((u - 1/2) log(u) - u + log(2π)/2 +
