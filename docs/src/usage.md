@@ -286,6 +286,13 @@ The operations understood are
   exponentially smaller term, so that `_₁F₁(1, 2, x) = (exp(x) - 1)/x` is exact); `_₂F₁` at
   `1` from below and at `-∞` by the connection formulas, with their logarithmic forms when
   `c - a - b` (at 1) or `a - b` (at `-∞`) is an integer (`_₂F₁(1, 1, 2, -x) = log(1 + x)/x`).
+  `_₂F₁(a, b, c, 1)` is Gauss's sum. `_₃F₂` with rational parameters is taken at `1` from
+  below by its local (Frobenius) series in `1 - x`, of the exponents 0, 1 and the excess
+  `s = b₁ + b₂ - a₁ - a₂ - a₃`, its constants being values `_₃F₂(…, 1)` (continued by
+  Thomae's relations for `s < 0`). For an integer `s >= 0` a logarithm enters, and the
+  constant term after it, the finite part of a divergent series, has no closed form: a limit
+  that needs it fails. (HypergeometricFunctions.jl does not evaluate `_₃F₂` at `1`
+  accurately; GruntzLimit uses its own summation there.)
   On the branch cut `z > 1` of `_₂F₁` and `_₃F₂` the function is not real;
 * `gamma`, `loggamma` and `factorial`, for an argument that tends to `+∞` (by Stirling's
   series), to a finite limit (by its Taylor series, or its Laurent series at a pole, so that
