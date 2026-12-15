@@ -64,7 +64,7 @@ function root_power(mt, n, e)
     root === nothing ? nothing : isone(numerator(e)) ? root : root^numerator(e)
 end
 
-expr_build(op, args...) = Expr(:call, op isa Symbol ? op : nameof(op), args...)
+expr_build(op, args...) = Expr(:call, op isa Symbol ? op : nameof(op)::Symbol, args...)
 
 # Term types that are neither numbers nor callable (SymbolicUtils): a call on
 # plain numbers only is built with `maketerm` for the type of the variable, which
@@ -138,8 +138,8 @@ function input_ops(f)
     function walk(t)
         safe_iscall(t) || return
         op = op_or_name(t)
-        if op isa Function && occursin(INPUT_OPS, String(nameof(op)))
-            ops[nameof(op)] = op
+        if op isa Function && occursin(INPUT_OPS, String(nameof(op)::Symbol))
+            ops[nameof(op)::Symbol] = op
         elseif op isa Symbol && occursin(INPUT_OPS, String(op))
             if t isa Expr
                 ops[op] = op                       # built by name (see `expr_build`)
