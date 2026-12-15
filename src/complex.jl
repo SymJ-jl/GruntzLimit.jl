@@ -173,7 +173,7 @@ catch err
 end
 
 function apply_op_c(op, a::Vector{CS})::CS
-    n = op isa Symbol ? op : (op isa Function ? nameof(op) : Symbol(string(op)))
+    n = op isa Symbol ? op : (op isa Function ? nameof(op)::Symbol : Symbol(string(op)))
     na = length(a)
     # parts of a complex number, real or not
     n === :real && na == 1 && return realC(a[1].re)

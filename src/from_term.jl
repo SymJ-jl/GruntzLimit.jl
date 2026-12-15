@@ -99,7 +99,7 @@ function numbered_order(n::Symbol, prefix::String)
     (m === nothing || m.captures[1] != prefix) ? nothing : parse(Int, m.captures[2])
 end
 
-opname(op) = op isa Symbol ? op : (op isa Function ? nameof(op) : Symbol(string(op)))
+opname(op) = op isa Symbol ? op : (op isa Function ? nameof(op)::Symbol : Symbol(string(op)))
 
 # abs of a power of a real number is the power of its abs, for the principal value of a
 # power of a negative number too: |b^e| = |b|^e for real e (|exp(e (log|b| + iπ))|). So
@@ -142,7 +142,7 @@ end
 # Likewise for an anonymous function (SymJ's operation for reli is a closure).
 function op_or_name(t)
     op = operation(t)
-    ismissing(op) || (op isa Function && startswith(String(nameof(op)), '#')) || return op
+    ismissing(op) || (op isa Function && startswith(String(nameof(op)::Symbol), '#')) || return op
     m = match(r"^([A-Za-z_][A-Za-z_0-9]*)\(", string(t))
     m === nothing ? op : Symbol(m.captures[1])
 end
@@ -162,7 +162,7 @@ const INVERSES = Dict(:asec => :acos, :acsc => :asin, :acot => :atan,
                       :asech => :acosh, :acsch => :asinh, :acoth => :atanh)
 
 function apply_op(op, a::Vector{Sum})
-    n = op isa Symbol ? op : (op isa Function ? nameof(op) : Symbol(string(op)))
+    n = op isa Symbol ? op : (op isa Function ? nameof(op)::Symbol : Symbol(string(op)))
     na = length(a)
     half = Q(1) // 2
     if n === :identity && na == 1       # SymbolicUtils wraps constants such as π
