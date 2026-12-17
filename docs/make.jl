@@ -3,9 +3,9 @@ using GruntzLimit
 using Latexify, SymEngine, SymbolicUtils
 
 # show symbolic answers in the examples as typeset math
-Base.show(io::IO, ::MIME"text/latex", ex::SymEngine.Basic) = print(io, latexify(string(ex); cdot = false))
-Base.show(io::IO, ::MIME"text/latex", ex::SymbolicUtils.BasicSymbolic) = print(io, latexify(string(ex); cdot = false))
-Base.show(io::IO, ::MIME"text/latex", ex::Expr) = print(io, latexify(ex; cdot = false))
+Base.show(io::IO, ::MIME"text/latex", ex::SymEngine.Basic) = print(io, latexify(string(ex); mult_symbol = ""))
+Base.show(io::IO, ::MIME"text/latex", ex::SymbolicUtils.BasicSymbolic) = print(io, latexify(string(ex); mult_symbol = ""))
+Base.show(io::IO, ::MIME"text/latex", ex::Expr) = print(io, latexify(ex; mult_symbol = ""))
 
 DocMeta.setdocmeta!(GruntzLimit, :DocTestSetup, :(using GruntzLimit); recursive = true)
 
