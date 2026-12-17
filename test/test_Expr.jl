@@ -1375,7 +1375,14 @@ ev(r; a = 2.0, b = 3.0) = eval(:(let a = $a, b = $b; $r end))
         D = Dict(string(c.first) => c.second for c in cs)
         # split on M + 1, the root of (M + 1)^2; M = -1: 1/(-sqrt(-k^2)) = 1/(-i|k|),
         # infinite in a complex direction
-        @test occursin("complex plane", pop!(D, "GruntzLimit.CaseCondition[M == -1]").msg)
+        e = pop!(D, "GruntzLimit.CaseCondition[M == -1]")
+        @test occursin("complex plane", e.msg)
+        @test e.kind === :complex_infinity
+        # the same kind when thrown; an argument of atan that tends to i
+        kind(f, args...; kw...) = try gruntz_limit(f, args...; kw...); nothing catch err; err.kind end
+        @test kind(:(cosint(x)), :x, 0; dir = :-) === :complex_infinity
+        @test kind(:(x^(-sqrt(2))), :x, 0; dir = :-) === :complex_infinity
+        @test kind(:(acosh(-x)), :x) === :complex_infinity
         @test D == Dict("GruntzLimit.CaseCondition[M < -1]" => :((2 + 2M) ^ -1),
                         "GruntzLimit.CaseCondition[M > -1]" => Inf)
         # (M1 + M2)^2 = 0 is solved as M1 = -M2
