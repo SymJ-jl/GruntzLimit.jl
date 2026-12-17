@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Usage — GruntzLimit.jl</title>
-  <link rel="stylesheet" href="../assets/materialdocs.css?v=bf4e348f">
+  <link rel="stylesheet" href="../assets/materialdocs.css?v=79550133">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <meta name="title" content="Usage — GruntzLimit.jl">
   <meta property="og:title" content="Usage — GruntzLimit.jl">
@@ -654,7 +654,7 @@ end</code></pre>
 </div>
 <pre class="md-output md-output-text"><code class="nohighlight ansi">(0, Inf, Inf)</code></pre>
 </div>
-<p>A term that dominates a bounded one is kept (<code class="md-code-inline">x + 2cos(x)</code> behaves as <code class="md-code-inline">x</code>), so <code class="md-code-inline">x/(x + 2cos(x))</code> tends to 1. A fractional power of a bounded factor that changes sign is complex, and only its modulus is bounded: <code class="md-code-inline">sqrt(x*sin(1/x))</code> tends to 0 at <code class="md-code-inline">0⁺</code>, and <code class="md-code-inline">log(2 + sqrt(atan(x)*sin(1/x)))</code> to <code class="md-code-inline">log(2)</code>. When the bounds do not decide, the error is of kind <code class="md-code-inline">:fail</code> (<code class="md-code-inline">sin(x)^2 + cos(x)^2</code>: <code class="md-code-inline">sin</code> and <code class="md-code-inline">cos</code> are bounded independently), and of kind <code class="md-code-inline">:nolimit</code> only where the limit is known not to exist, as for <code class="md-code-inline">sin(x)</code>.</p>
+<p>A term that dominates a bounded one is kept (<code class="md-code-inline">x + 2cos(x)</code> behaves as <code class="md-code-inline">x</code>), so <code class="md-code-inline">x/(x + 2cos(x))</code> tends to 1. A fractional power of a bounded factor that changes sign is complex, and only its modulus is bounded: <code class="md-code-inline">sqrt(x*sin(1/x))</code> tends to 0 at <code class="md-code-inline">0⁺</code>, and <code class="md-code-inline">log(2 + sqrt(atan(x)*sin(1/x)))</code> to <code class="md-code-inline">log(2)</code>. When the bounds do not decide, the error is of kind <code class="md-code-inline">:fail</code> (<code class="md-code-inline">sin(x)^2 + cos(x)^2</code>: <code class="md-code-inline">sin</code> and <code class="md-code-inline">cos</code> are bounded independently), and of kind <code class="md-code-inline">:nolimit</code> only where the limit is known not to exist, as for <code class="md-code-inline">sin(x)</code>. An infinite limit in a direction of the complex plane other than <code class="md-code-inline">±∞</code>, as of <code class="md-code-inline">cosint(x)</code> at <code class="md-code-inline">0⁻</code>, is a <code class="md-code-inline">GruntzError</code> of kind <code class="md-code-inline">:complex_infinity</code> (in <code class="md-code-inline">gruntz_cases</code>, that error is the case&#39;s value).</p>
 <p>Or one-sided limits that disagree, with <code class="md-code-inline">dir = :both</code>:</p>
 <div class="md-multi-output">
 <div class="md-code-block">
@@ -702,6 +702,6 @@ document.querySelectorAll('.md-math').forEach(function (el) {
 });</script>
   <script src="../siteinfo.js"></script>
   <script src="../../versions.js"></script>
-  <script src="../assets/materialdocs.js?v=bf4e348f"></script>
+  <script src="../assets/materialdocs.js?v=79550133"></script>
 </body>
 </html>
