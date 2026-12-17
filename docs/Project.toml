@@ -11,7 +11,7 @@ GruntzLimit = {path = ".."}
 
 [compat]
 Documenter = "1.19.0"
-Latexify = "0.16.12"
+Latexify = "0.16.12, 0.17"
 MaterialDocs = "0.2.1"
 SymEngine = "0.13.2"
 SymbolicUtils = "4.51.0"
