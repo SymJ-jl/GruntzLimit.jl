@@ -550,7 +550,9 @@ A term that dominates a bounded one is kept (`x + 2cos(x)` behaves as `x`), so
 is complex, and only its modulus is bounded: `sqrt(x*sin(1/x))` tends to 0 at `0⁺`, and
 `log(2 + sqrt(atan(x)*sin(1/x)))` to `log(2)`. When the bounds do not decide, the error
 is of kind `:fail` (`sin(x)^2 + cos(x)^2`: `sin` and `cos` are bounded independently), and of kind
-`:nolimit` only where the limit is known not to exist, as for `sin(x)`.
+`:nolimit` only where the limit is known not to exist, as for `sin(x)`. An infinite limit in
+a direction of the complex plane other than `±∞`, as of `cosint(x)` at `0⁻`, is a
+`GruntzError` of kind `:complex_infinity` (in `gruntz_cases`, that error is the case's value).
 
 Or one-sided limits that disagree, with `dir = :both`:
 
