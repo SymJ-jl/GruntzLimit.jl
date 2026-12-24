@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "db0e06bfc26c2e499d5ac8755e91539782b90eb0"
+project_hash = "0d27d815d6c149a91caac6a59903a4491240805b"
 
 [[deps.AbstractTrees]]
 git-tree-sha1 = "2d9c9a55f9c93e8887ad391fbae72f8ef55e1177"
@@ -603,10 +603,10 @@ version = "7.10.1+0"
 
 [[deps.SymEngine]]
 deps = ["Compat", "Libdl", "LinearAlgebra", "RecipesBase", "Serialization", "SpecialFunctions", "SymEngine_jll"]
-git-tree-sha1 = "917c4981308facdd36027b6bf198ed3d1cb288b0"
+git-tree-sha1 = "172540356c299626f29fa94a336b442f0a94565c"
 registries = "General"
 uuid = "123dc426-2d89-5057-bbad-38513e3affd8"
-version = "0.13.2"
+version = "0.13.4"
 weakdeps = ["TermInterface"]
 
     [deps.SymEngine.extensions]
