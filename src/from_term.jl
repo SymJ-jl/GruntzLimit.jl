@@ -73,6 +73,8 @@ function from_term(t)::Sum
     if safe_iscall(t)
         args = arguments(t)
         if !isempty(args)
+            uf = unknown_term(t)
+            uf === nothing || return mkfun(uf[1], Sum[from_term(a) for a in uf[2]])
             length(args) == 1 && opname(op_or_name(t)) === :abs && has_rpow(args[1]) &&
                 return abs_term(args[1])
             length(args) == 3 && opname(op_or_name(t)) === :pFq && return pfq_term(args)

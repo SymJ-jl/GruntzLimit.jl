@@ -72,7 +72,8 @@ function _limit(e::Sum, xa::Atom, x0, dir::Symbol)
 end
 
 """
-    gruntz_limit(f, x, x0 = Inf; dir = :+, build = nothing, lift = nothing, signs = ())
+    gruntz_limit(f, x, x0 = Inf; dir = :+, build = nothing, lift = nothing, signs = (),
+                 functions = nothing)
 
 Compute ``\\lim_{x \\to x_0} f(x)`` with Gruntz's algorithm.
 
@@ -99,6 +100,10 @@ Compute ``\\lim_{x \\to x_0} f(x)`` with Gruntz's algorithm.
   of unknown sign. When the limit depends on a sign that is not decided, a `GruntzError`
   names the constant (see [`gruntz_cases`](@ref)). A constant that may or may not be zero is
   taken to be nonzero, so answers are generic (`a/b` for `b != 0`).
+* `functions`: an [`UnknownFunctions`](@ref), which says how unknown functions and their
+  derivatives are written. They are taken to be smooth where the limit is taken, and the
+  answer may have derivatives of them: `(u(c + h) - u(c))/h` tends to `u'(c)`. Without it, a
+  function that is not known to this package is an error.
 
 Returns `Inf`, `-Inf`, an `Int`/`Rational` for rational limits, or otherwise a term
 assembled with `build`. Throws [`GruntzError`](@ref) when the limit does not exist or
@@ -123,7 +128,11 @@ julia> gruntz_limit(:(atan(x)), :x)
 ```
 """
 function gruntz_limit(f, x, x0 = Inf; dir::Symbol = :+, build = nothing, lift = nothing,
-                      signs = ())
+                      signs = (), functions = nothing)
+    with(() -> _gruntz_limit(f, x, x0, dir, build, lift, signs), UNKNOWN => functions)
+end
+
+function _gruntz_limit(f, x, x0, dir::Symbol, build, lift, signs)
     xa = leafatom(x)
     ctx, sub = signs_context(signs, xa)
     bd = Builder(build === nothing ? auto_build(f, x) : build,

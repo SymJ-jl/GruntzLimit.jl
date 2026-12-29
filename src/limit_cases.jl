@@ -119,7 +119,8 @@ Base.getindex(cs::LimitCases, val::Pair, vals::Pair...) = cs.cases[findcase(cs, 
 Base.getindex(cs::LimitCases, vals::AbstractDict) = cs.cases[findcase(cs, vals)]
 
 # the index of the case for the values, and the values by leaf key
-function find_values(cs::LimitCases, vals)
+find_values(cs::LimitCases, vals) = with(() -> _find_values(cs, vals), UNKNOWN => cs.bd.functions)
+function _find_values(cs::LimitCases, vals)
     d = Dict{String,Sum}()
     for (p, v) in vals
         a = single_atom(from_term(p))
@@ -159,7 +160,8 @@ function Base.show(io::IO, ::MIME"text/plain", c::LimitCases)
 end
 
 """
-    gruntz_cases(f, x, x0 = Inf; dir = :+, build = nothing, lift = nothing, signs = ())
+    gruntz_cases(f, x, x0 = Inf; dir = :+, build = nothing, lift = nothing, signs = (),
+                 functions = nothing)
 
 The limit of `f` as in [`gruntz_limit`](@ref), for each case of the free parameters
 in it. Where the limit depends on the sign of a constant with
@@ -167,7 +169,7 @@ parameters, such as `a - 2`, or on whether it is zero, the limit is computed for
 possibility (`a < 2`, `a == 2`, `a > 2`), a zero by solving for a parameter and
 substituting. Cases with the same limit are merged. Returns a [`LimitCases`](@ref).
 
-`signs` is as for `gruntz_limit`, and restricts the cases. Parameters are not taken
+`signs` and `functions` are as for `gruntz_limit`; `signs` restricts the cases. Parameters are not taken
 to be nonzero, so `a == 0` is a case where it matters.
 
 ```jldoctest
@@ -188,7 +190,11 @@ LimitCases with 4 cases:
 ```
 """
 function gruntz_cases(f, x, x0 = Inf; dir::Symbol = :+, build = nothing, lift = nothing,
-                      signs = ())
+                      signs = (), functions = nothing)
+    with(() -> _gruntz_cases(f, x, x0, dir, build, lift, signs), UNKNOWN => functions)
+end
+
+function _gruntz_cases(f, x, x0, dir::Symbol, build, lift, signs)
     xa = leafatom(x)
     ctx, sub = signs_context(signs, xa)
     bd = Builder(build === nothing ? auto_build(f, x) : build,

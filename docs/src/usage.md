@@ -389,6 +389,17 @@ catch err
 end
 ```
 
+### Unknown functions
+
+A function that the package does not know is an error, unless the keyword `functions` says
+how the input writes unknown functions and their derivatives (see
+[`GruntzLimit.UnknownFunctions`](@ref)). They are then taken to be smooth near the finite
+point where their arguments tend, and are expanded by Taylor's formula, so that limits of
+difference quotients are derivatives: `(u(c + h) - u(c))/h` tends to `u'(c)` and
+`(u(c + h) - 2u(c) + u(c - h))/h^2` to `u''(c)`. Functions of several arguments give partial
+derivatives. Their values and derivatives at a point are parameters: signs can be given for
+them, and `gruntz_cases` splits on them. Nothing is known of them at infinity.
+
 ## Parameters and cases
 
 A parameter is taken to be a real number of unknown sign. `gruntz_limit` answers when the

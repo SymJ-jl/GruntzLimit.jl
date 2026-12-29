@@ -120,12 +120,14 @@ end
 # numbers (and π) into the symbolic package's own number type.
 # `ops` holds functions taken from the input, by name, that results are built with in
 # preference to the package's own (lambertw, the polylogarithms; see `input_ops`).
+# `functions` writes the derivatives of unknown functions.
 struct Builder
     build::Any
     lift::Any
     ops::Dict{Symbol,Any}
+    functions::Union{Nothing,UnknownFunctions}
 end
-Builder(build, lift) = Builder(build, lift, Dict{Symbol,Any}())
+Builder(build, lift, ops = Dict{Symbol,Any}()) = Builder(build, lift, ops, UNKNOWN[])
 mk(bd::Builder, name::Symbol, args) = bd.build(get(() -> OPS[name], bd.ops, name), args...)
 
 # the names of the functions taken from the input (SymEngine's lambertw; the polylogarithms
@@ -173,7 +175,11 @@ function num(c::Q)
     (typemin(Int) <= n <= typemax(Int) && d <= typemax(Int)) ? Int(n) // Int(d) : c
 end
 
+unknown_value(b, v::UValue) =
+    b.functions.derivative(v.h.f, Any[to_term(b, u) for u in v.args], copy(v.h.orders))
+
 atom_term(b, a::Atom) =
+    a.head isa UValue ? unknown_value(b, a.head) :
     a.kind === :leaf ? (a.head isa Union{AbstractIrrational,Complex} ? b.lift(a.head) : a.head) :
     a.kind === :base ? to_term(b, a.args[1]::Sum) :
     a.head === :wexp ? mk(b, :lambertw, Any[mk(b, :exp, Any[to_term(b, a.args[1]::Sum)])]) :
