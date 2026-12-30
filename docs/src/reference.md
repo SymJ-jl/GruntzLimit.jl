@@ -6,6 +6,7 @@ GruntzError
 gruntz_cases
 GruntzLimit.LimitCases
 GruntzLimit.CaseCondition
+GruntzLimit.UnknownFunctions
 ```
 
 ## Internals

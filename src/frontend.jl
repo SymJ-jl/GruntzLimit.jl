@@ -30,7 +30,7 @@ variable `x`. Other names in `f` are parameters; use `\$v` to put in the value o
 
 * `dir` is `:both` (the default: both one-sided limits must agree), or `:+` / `:-`, which
   may also be given as `+`, `"+"`, `'+'` and `-`, `"-"`, `'-'`.
-* the keywords are passed on: `signs`, `build`, `lift`.
+* the keywords are passed on: `signs`, `build`, `lift`, `functions`.
 
 Returns the limit when it is the same for all values of the parameters, otherwise the
 [`LimitCases`](@ref). Throws [`GruntzError`](@ref) when the limit does not exist or

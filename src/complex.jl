@@ -88,6 +88,12 @@ end
 function from_term_c(t)::CS
     if safe_iscall(t)
         args = arguments(t)
+        uf = isempty(args) ? nothing : unknown_term(t)
+        if uf !== nothing
+            us = CS[from_term_c(a) for a in uf[2]]
+            all(isrealC, us) || throw(GruntzError("the unknown function `$(uf[1].f)` of a complex argument is not supported"))
+            return realC(mkfun(uf[1], Sum[z.re for z in us]))
+        end
         isempty(args) || return apply_op_c(op_or_name(t), CS[from_term_c(a) for a in args])
     end
     z = complex_leaf(t)

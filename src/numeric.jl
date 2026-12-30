@@ -55,6 +55,7 @@ function numval(a::Atom)
     elseif a.kind === :base
         return numval(a.args[1]::Sum)
     end
+    isufun(a) && throw(FreeSymbol(a.head))
     a.head === :hyp && return hyp_numval(a)
     a.head === :hyp1aux && return hyp1aux_numval(a)
     a.head === :hyplogaux && return hyplogaux_numval(a)
@@ -131,6 +132,7 @@ bigq(q::Q) = BigFloat(numerator(q)) / BigFloat(denominator(q))
 surely_free(h) = h isa Function && !(h isa Real) && leaf_value(h) === nothing
 function surely_free(a::Atom)
     a.kind === :leaf && return surely_free(a.head)
+    isufun(a) && return true
     any(u -> any(m -> any(p -> surely_free(p.first), m.fs), keys((u::Sum).t)), a.args)
 end
 

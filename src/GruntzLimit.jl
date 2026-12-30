@@ -65,7 +65,7 @@ import LambertW
 import HypergeometricFunctions
 
 export gruntz_limit, gruntz_cases, GruntzError
-# LimitCases and CaseCondition are public types, not exported
+# LimitCases, CaseCondition and UnknownFunctions are public types, not exported
 
 const Q = Rational{BigInt}
 const HUGE = Q(10)^12   # "exact" precision marker for power series
@@ -111,6 +111,7 @@ include("numeric.jl")
 include("fourier_motzkin.jl")
 include("conditions.jl")
 include("series.jl")
+include("unknown.jl")
 include("algorithm.jl")
 include("hypergeometric.jl")
 include("oscillation.jl")

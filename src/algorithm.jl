@@ -22,7 +22,7 @@ function _limitinf(e::Sum, x::Atom)::Union{Sum,Infinity}
     DEPTH[] > 120 && throw(GruntzError("recursion limit reached: the expression is too " *
                                        "complicated for the algorithm as implemented"))
     with(DEPTH => DEPTH[] + 1) do
-        c0, e0 = mrv_leadterm(e, x)
+        c0, e0 = mrv_leadterm(e, x; tozero = UNKNOWN[] !== nothing)
         if sign(e0) > 0
             zeroS()
         elseif sign(e0) < 0
@@ -124,7 +124,8 @@ function single_atom(s::Sum)
 end
 
 # returns (c0, e0) with e = c0 * w^e0 + ..., w -> 0+ the exponential of the mrv class
-function mrv_leadterm(e::Sum, x::Atom)
+# (tozero: see `leadterm`)
+function mrv_leadterm(e::Sum, x::Atom; tozero::Bool = false)
     Ω = mrv(e, x)
     isempty(Ω) && return e, EX0
     if any(==(x), Ω)
@@ -193,7 +194,7 @@ function mrv_leadterm(e::Sum, x::Atom)
     end
     # the same precision in the original w
     maxP = g === nothing ? LEADTERM_MAXP : max(LEADTERM_MAXP, LEADTERM_MAXP / g)
-    leadterm(f, WLEAF, logw, x; maxP)
+    leadterm(f, WLEAF, logw, x; maxP, tozero)
 end
 
 const MAX_WRATIO = 10_000
@@ -226,6 +227,7 @@ end
 # exponential takes part in the mrv comparisons (as in SymPy's gruntz).
 function resolve_piecewise(e::Sum, x::Atom)
     function res(a::Atom)
+        isufun(a) && return resolve_ufun(a.head, Sum[subs_atoms(u::Sum, res) for u in a.args], x)
         (a.kind === :fun && a.head in (:abs, :sign, :floor, :erf, :gamma, :sinint, :cosint, :erfi, :altsign, :lambertw, :carg, :expinti, :besselk, :besseli, :besselj, :airyai, :airybi, :airyaiprime, :airybiprime, :zeta, :polygamma, :polygammav, :cbrt, :li2, :uigamma, :lin, :reli, :lambertwm1, :hyp)) ||
             return nothing
         a.head === :uigamma && return subs_atoms(resolve_uigamma(subs_atoms(a.args[1]::Sum, res), subs_atoms(a.args[2]::Sum, res), x), res)

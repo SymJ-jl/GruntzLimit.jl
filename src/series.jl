@@ -129,7 +129,7 @@ binomq(q::Q, k::Int) = (r = one(Q); for j in 0:k-1; r *= (q - j) // (j + 1); end
 const MAX_POLY_TERMS = 64
 
 # sum_{k>=kmin} coef(k) u^k, u having positive valuation; relative target `Trel`.
-# A coefficient is a rational or a constant `Sum`.
+# A coefficient is a rational, a constant `Sum`, or a series of nonnegative valuation.
 # A valuation with a parameter (w^a) has no numerical value: a few terms are taken
 # and the precision is that of the first one left out.
 function polyPS(u::PS, coef, kmin::Int, Trel::Q)
@@ -154,7 +154,11 @@ function polyPS(u::PS, coef, kmin::Int, Trel::Q)
     for k in 0:K
         if k >= kmin
             ck = coef(k)
-            iszero(ck) || (acc = addPS(acc, scalePS(pw, ck isa Sum ? ck : constS(ck))))
+            if ck isa PS
+                acc = addPS(acc, mulPS(pw, ck))
+            elseif !iszero(ck)
+                acc = addPS(acc, scalePS(pw, ck isa Sum ? ck : constS(ck)))
+            end
         end
         k < K && (pw = mulPS(pw, u))
     end
@@ -910,6 +914,7 @@ end
 function series_atom(a::Atom, w::Atom, logw::Sum, P::Q, x::Atom)
     a.kind === :leaf && return PS(Dict{Ex,Sum}((a == w ? EX1 : Ex(Q(0), a.head::Sum)) => oneS()), HUGE_P)
     a.kind === :base && return series(a.args[1]::Sum, w, logw, P, x)
+    isufun(a) && return ufunPS(a.head, PS[series(u::Sum, w, logw, P, x) for u in a.args], P)
     arg = series(a.args[1]::Sum, w, logw, P, x)
     h = a.head
     h === :exp ? expPS(arg, P) :
@@ -1066,7 +1071,10 @@ function drop_zero_groups(f::Sum, w::Atom, x::Atom)
     changed ? out : f
 end
 
-function leadterm(f::Sum, w::Atom, logw::Sum, x::Atom; maxP::Q = LEADTERM_MAXP)
+# The leading term c w^k of f. With `tozero`, only the limit of f is wanted: once k > 0 it
+# is 0, whether or not c is, and c is not tested. (Every derivative of an unknown function
+# may vanish: when splitting into cases, testing them would never end.)
+function leadterm(f::Sum, w::Atom, logw::Sum, x::Atom; maxP::Q = LEADTERM_MAXP, tozero::Bool = false)
     f = drop_zero_groups(f, w, x)
     P = Q(4)
     while P <= maxP
@@ -1075,7 +1083,9 @@ function leadterm(f::Sum, w::Atom, logw::Sum, x::Atom; maxP::Q = LEADTERM_MAXP)
             ks = sort!(collect(keys(ps.c)))
             for k in ks
                 c = drop_zero_groups(ps.c[k], w, x)
-                (isempty(c.t) || numzero(c, x)) && continue
+                isempty(c.t) && continue
+                tozero && EX0 < k && return c, k
+                numzero(c, x) && continue
                 return c, k
             end
             # an exact series with only zero coefficients: f is 0, as under a condition
