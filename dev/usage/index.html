@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Usage — GruntzLimit.jl</title>
-  <link rel="stylesheet" href="../assets/materialdocs.css?v=b2bf58c8">
+  <link rel="stylesheet" href="../assets/materialdocs.css?v=57c4225b">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <meta name="title" content="Usage — GruntzLimit.jl">
   <meta property="og:title" content="Usage — GruntzLimit.jl">
@@ -468,6 +468,8 @@ end</code></pre>
 </div>
 <pre class="md-output md-output-text"><code class="nohighlight ansi">GruntzError(&quot;zeta of an argument that tends to infinity is not supported&quot;, :fail)</code></pre>
 </div>
+<h3 id="Unknown-functions" class="md-heading">Unknown functions<a href="#Unknown-functions" class="md-heading-anchor" aria-label="Link to this section">#</a></h3>
+<p>A function that the package does not know is an error, unless the keyword <code class="md-code-inline">functions</code> says how the input writes unknown functions and their derivatives (see <a href="../reference/#GruntzLimit.UnknownFunctions"><code class="md-code-inline">GruntzLimit.UnknownFunctions</code></a>). They are then taken to be smooth near the finite point where their arguments tend, and are expanded by Taylor&#39;s formula, so that limits of difference quotients are derivatives: <code class="md-code-inline">(u(c + h) - u(c))/h</code> tends to <code class="md-code-inline">u&#39;(c)</code> and <code class="md-code-inline">(u(c + h) - 2u(c) + u(c - h))/h^2</code> to <code class="md-code-inline">u&#39;&#39;(c)</code>. Functions of several arguments give partial derivatives. Their values and derivatives at a point are parameters: signs can be given for them, and <code class="md-code-inline">gruntz_cases</code> splits on them. Nothing is known of them at infinity.</p>
 <h2 id="Parameters-and-cases" class="md-heading">Parameters and cases<a href="#Parameters-and-cases" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
 <p>A parameter is taken to be a real number of unknown sign. <code class="md-code-inline">gruntz_limit</code> answers when the limit does not depend on the sign, as for</p>
 <div class="md-multi-output">
@@ -681,6 +683,7 @@ end</code></pre>
           <a class="md-toc-link md-toc-h2" href="#Julia-Expr">Julia Expr</a>
             <a class="md-toc-link md-toc-h3" href="#Expr-answers">Expr answers</a>
           <a class="md-toc-link md-toc-h2" href="#Supported-functions">Supported functions</a>
+            <a class="md-toc-link md-toc-h3" href="#Unknown-functions">Unknown functions</a>
           <a class="md-toc-link md-toc-h2" href="#Parameters-and-cases">Parameters and cases</a>
             <a class="md-toc-link md-toc-h3" href="#A-limit-for-each-case">A limit for each case</a>
             <a class="md-toc-link md-toc-h3" href="#Giving-signs">Giving signs</a>
@@ -702,6 +705,6 @@ document.querySelectorAll('.md-math').forEach(function (el) {
 });</script>
   <script src="../siteinfo.js"></script>
   <script src="../../versions.js"></script>
-  <script src="../assets/materialdocs.js?v=b2bf58c8"></script>
+  <script src="../assets/materialdocs.js?v=57c4225b"></script>
 </body>
 </html>

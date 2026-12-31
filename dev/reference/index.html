@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reference — GruntzLimit.jl</title>
-  <link rel="stylesheet" href="../assets/materialdocs.css?v=17d06ac8">
+  <link rel="stylesheet" href="../assets/materialdocs.css?v=a5541a3b">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <meta name="title" content="Reference — GruntzLimit.jl">
   <meta property="og:title" content="Reference — GruntzLimit.jl">
@@ -54,12 +54,13 @@
 <div class="md-docstring" id="GruntzLimit.gruntz_limit">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>GruntzLimit.gruntz_limit</code></h4>
-<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/f41c4cd9818e65719bd1fb3d365b3a255ebe6a63/src/limit.jl#L74-L124" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/473188922e9a19f1024538d71eca95e5f2f494cd/src/limit.jl#L74-L129" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
-<pre><code class="language-julia">gruntz_limit(f, x, x0 = Inf; dir = :+, build = nothing, lift = nothing, signs = ())</code></pre>
+<pre><code class="language-julia">gruntz_limit(f, x, x0 = Inf; dir = :+, build = nothing, lift = nothing, signs = (),
+             functions = nothing)</code></pre>
 </div>
 <p>Compute <span class="md-math md-math-inline">\(\lim_{x \to x_0} f(x)\)</span> with Gruntz&#39;s algorithm.</p>
 <ul class="md-list-tight">
@@ -76,6 +77,8 @@
 <li><p><code class="md-code-inline">lift</code>: converts plain Julia numbers (and <code class="md-code-inline">π</code>) in the result to the symbolic number type. The default uses the constructor of <code class="md-code-inline">typeof(f)</code> when that is a non-<code class="md-code-inline">Real</code> <code class="md-code-inline">Number</code> (as with <code class="md-code-inline">Basic</code>); otherwise numbers are left as they are.</p>
 </li>
 <li><p><code class="md-code-inline">signs</code>: signs of parameters, or of expressions in them, as pairs <code class="md-code-inline">c =&gt; s</code> with <code class="md-code-inline">s</code> one of <code class="md-code-inline">:positive</code>, <code class="md-code-inline">:negative</code>, <code class="md-code-inline">:nonnegative</code>, <code class="md-code-inline">:nonpositive</code>, <code class="md-code-inline">:zero</code> or <code class="md-code-inline">:nonzero</code> (e.g. <code class="md-code-inline">Dict(a =&gt; :positive)</code> or <code class="md-code-inline">Dict(a - 2 =&gt; :negative)</code>). <code class="md-code-inline">c</code> is written like <code class="md-code-inline">f</code>: a <code class="md-code-inline">Symbol</code> or <code class="md-code-inline">Expr</code> for an <code class="md-code-inline">Expr</code>, a term of the same package otherwise. Consequences are used (<code class="md-code-inline">a &gt; 2</code> from <code class="md-code-inline">a - 2 &gt; 0</code>). A zero is solved for a parameter, which is substituted. Without them, a parameter is a real number of unknown sign. When the limit depends on a sign that is not decided, a <code class="md-code-inline">GruntzError</code> names the constant (see <a href="../reference/#GruntzLimit.gruntz_cases"><code class="md-code-inline">gruntz_cases</code></a>). A constant that may or may not be zero is taken to be nonzero, so answers are generic (<code class="md-code-inline">a/b</code> for <code class="md-code-inline">b != 0</code>).</p>
+</li>
+<li><p><code class="md-code-inline">functions</code>: an <a href="../reference/#GruntzLimit.UnknownFunctions"><code class="md-code-inline">UnknownFunctions</code></a>, which says how unknown functions and their derivatives are written. They are taken to be smooth where the limit is taken, and the answer may have derivatives of them: <code class="md-code-inline">(u(c + h) - u(c))/h</code> tends to <code class="md-code-inline">u&#39;(c)</code>. Without it, a function that is not known to this package is an error.</p>
 </li>
 </ul>
 <p>Returns <code class="md-code-inline">Inf</code>, <code class="md-code-inline">-Inf</code>, an <code class="md-code-inline">Int</code>/<code class="md-code-inline">Rational</code> for rational limits, or otherwise a term assembled with <code class="md-code-inline">build</code>. Throws <a href="../reference/#GruntzLimit.GruntzError"><code class="md-code-inline">GruntzError</code></a> when the limit does not exist or cannot be computed.</p>
@@ -101,7 +104,7 @@ julia&gt; gruntz_limit(:(atan(x)), :x)
 <div class="md-docstring" id="GruntzLimit.GruntzError">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>GruntzLimit.GruntzError</code></h4>
-<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/f41c4cd9818e65719bd1fb3d365b3a255ebe6a63/src/GruntzLimit.jl#L73-L88" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/473188922e9a19f1024538d71eca95e5f2f494cd/src/GruntzLimit.jl#L73-L88" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -115,15 +118,16 @@ julia&gt; gruntz_limit(:(atan(x)), :x)
 <div class="md-docstring" id="GruntzLimit.gruntz_cases">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>GruntzLimit.gruntz_cases</code></h4>
-<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/f41c4cd9818e65719bd1fb3d365b3a255ebe6a63/src/limit_cases.jl#L161-L189" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/473188922e9a19f1024538d71eca95e5f2f494cd/src/limit_cases.jl#L162-L191" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
-<pre><code class="language-julia">gruntz_cases(f, x, x0 = Inf; dir = :+, build = nothing, lift = nothing, signs = ())</code></pre>
+<pre><code class="language-julia">gruntz_cases(f, x, x0 = Inf; dir = :+, build = nothing, lift = nothing, signs = (),
+             functions = nothing)</code></pre>
 </div>
 <p>The limit of <code class="md-code-inline">f</code> as in <a href="../reference/#GruntzLimit.gruntz_limit"><code class="md-code-inline">gruntz_limit</code></a>, for each case of the free parameters in it. Where the limit depends on the sign of a constant with parameters, such as <code class="md-code-inline">a - 2</code>, or on whether it is zero, the limit is computed for each possibility (<code class="md-code-inline">a &lt; 2</code>, <code class="md-code-inline">a == 2</code>, <code class="md-code-inline">a &gt; 2</code>), a zero by solving for a parameter and substituting. Cases with the same limit are merged. Returns a <a href="../reference/#GruntzLimit.LimitCases"><code class="md-code-inline">LimitCases</code></a>.</p>
-<p><code class="md-code-inline">signs</code> is as for <code class="md-code-inline">gruntz_limit</code>, and restricts the cases. Parameters are not taken to be nonzero, so <code class="md-code-inline">a == 0</code> is a case where it matters.</p>
+<p><code class="md-code-inline">signs</code> and <code class="md-code-inline">functions</code> are as for <code class="md-code-inline">gruntz_limit</code>; <code class="md-code-inline">signs</code> restricts the cases. Parameters are not taken to be nonzero, so <code class="md-code-inline">a == 0</code> is a case where it matters.</p>
 <div class="md-code-block">
 <button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
 <pre><code class="language-julia-repl">julia&gt; using GruntzLimit
@@ -146,7 +150,7 @@ LimitCases with 4 cases:
 <div class="md-docstring" id="GruntzLimit.LimitCases">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>GruntzLimit.LimitCases</code></h4>
-<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/f41c4cd9818e65719bd1fb3d365b3a255ebe6a63/src/limit_cases.jl#L57-L81" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/473188922e9a19f1024538d71eca95e5f2f494cd/src/limit_cases.jl#L57-L81" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -170,7 +174,7 @@ cs[:a =&gt; 2, :b =&gt; 3]                  # the case: CaseCondition[...] =&gt;
 <div class="md-docstring" id="GruntzLimit.CaseCondition">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>GruntzLimit.CaseCondition</code></h4>
-<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/f41c4cd9818e65719bd1fb3d365b3a255ebe6a63/src/limit_cases.jl#L4-L10" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/473188922e9a19f1024538d71eca95e5f2f494cd/src/limit_cases.jl#L4-L10" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -180,12 +184,48 @@ cs[:a =&gt; 2, :b =&gt; 3]                  # the case: CaseCondition[...] =&gt;
 <p>A condition <code class="md-code-inline">lhs rel rhs</code> on parameters, in a case of <a href="../reference/#GruntzLimit.gruntz_cases"><code class="md-code-inline">gruntz_cases</code></a>. <code class="md-code-inline">rel</code> is one of <code class="md-code-inline">:&lt;</code>, <code class="md-code-inline">:&lt;=</code>, <code class="md-code-inline">:(==)</code>, <code class="md-code-inline">:!=</code>, <code class="md-code-inline">:&gt;=</code>, <code class="md-code-inline">:&gt;</code>; <code class="md-code-inline">lhs</code> and <code class="md-code-inline">rhs</code> are terms of the input&#39;s type (made with <code class="md-code-inline">build</code>), or numbers.</p>
 </div>
 </div>
+<div class="md-docstring" id="GruntzLimit.UnknownFunctions">
+<div class="md-docstring-header">
+<h4 class="md-docstring-binding"><code>GruntzLimit.UnknownFunctions</code></h4>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/473188922e9a19f1024538d71eca95e5f2f494cd/src/unknown.jl#L10-L43" title="View source">source</a>
+</div>
+<div class="md-docstring-content">
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia">UnknownFunctions(split, derivative)</code></pre>
+</div>
+<p>How a term type writes unknown functions and their derivatives, for the keyword <code class="md-code-inline">functions</code> of <a href="../reference/#GruntzLimit.gruntz_limit"><code class="md-code-inline">gruntz_limit</code></a> and <a href="../reference/#GruntzLimit.gruntz_cases"><code class="md-code-inline">gruntz_cases</code></a> (a public type, not exported). The functions are taken to be smooth: to have, near the finite point their arguments tend to, as many continuous derivatives as the limit needs.</p>
+<ul class="md-list-tight">
+<li><p><code class="md-code-inline">split(t)</code>: for a term <code class="md-code-inline">t</code> that is an unknown function <code class="md-code-inline">f</code>, or a (partial) derivative of one, at some arguments, the tuple <code class="md-code-inline">(f, args, orders)</code>, <code class="md-code-inline">orders[i]</code> being the number of derivatives in the <code class="md-code-inline">i</code>-th argument. <code class="md-code-inline">nothing</code> for any other term. <code class="md-code-inline">f</code> may be any object; two are the same function when they print the same.</p>
+</li>
+<li><p><code class="md-code-inline">derivative(f, args, orders)</code>: the term for that derivative, <code class="md-code-inline">f</code> itself at <code class="md-code-inline">args</code> when <code class="md-code-inline">orders</code> are all 0.</p>
+</li>
+</ul>
+<p><strong>Example</strong></p>
+<p>For an <code class="md-code-inline">Expr</code>, with <code class="md-code-inline">D(u, k, x)</code> written for the <code class="md-code-inline">k</code>-th derivative of <code class="md-code-inline">u</code> at <code class="md-code-inline">x</code>:</p>
+<div class="md-code-block">
+<button class="md-copy-btn" title="Copy to clipboard" aria-label="Copy code"><span class="md-copy-icon">⧉</span><span class="md-copy-feedback">Copied!</span></button>
+<pre><code class="language-julia-repl">julia&gt; using GruntzLimit
+
+julia&gt; split(t) = !(t isa Expr) ? nothing : t.args[1] === :u ? (:u, t.args[2:2], [0]) :
+                  t.args[1] === :D ? (t.args[2], t.args[4:4], [t.args[3]]) : nothing;
+
+julia&gt; derivative(f, args, orders) = orders == [0] ? Expr(:call, f, args...) :
+                                     Expr(:call, :D, f, orders..., args...);
+
+julia&gt; fs = GruntzLimit.UnknownFunctions(split, derivative);
+
+julia&gt; gruntz_limit(:((u(c + h) - u(c))/h), :h, 0; dir = :both, functions = fs)
+:(D(u, 1, c))</code></pre>
+</div>
+</div>
+</div>
 <h2 id="Internals" class="md-heading">Internals<a href="#Internals" class="md-heading-anchor" aria-label="Link to this section">#</a></h2>
 <p>The module&#39;s docstring describes the design:</p>
 <div class="md-docstring" id="GruntzLimit">
 <div class="md-docstring-header">
 <h4 class="md-docstring-binding"><code>GruntzLimit</code></h4>
-<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/f41c4cd9818e65719bd1fb3d365b3a255ebe6a63/src/GruntzLimit.jl#L1-L57" title="View source">source</a>
+<a class="md-docstring-source" href="https://github.com/SymJ-jl/GruntzLimit.jl/blob/473188922e9a19f1024538d71eca95e5f2f494cd/src/GruntzLimit.jl#L1-L57" title="View source">source</a>
 </div>
 <div class="md-docstring-content">
 <div class="md-code-block">
@@ -249,6 +289,6 @@ document.querySelectorAll('.md-math').forEach(function (el) {
 });</script>
   <script src="../siteinfo.js"></script>
   <script src="../../versions.js"></script>
-  <script src="../assets/materialdocs.js?v=17d06ac8"></script>
+  <script src="../assets/materialdocs.js?v=a5541a3b"></script>
 </body>
 </html>
