@@ -1,22 +1,32 @@
 # ---------------------------------------------------------------------------
 # Canonical form
 # ---------------------------------------------------------------------------
+# The cached hashes of atoms and monomials, the merged product of monomials and the
+# allocation-free sums below are adapted from SymbolicLimits.jl (src/gruntz/canonical.jl,
+# v1.3.8), MIT License, Copyright (c) 2024 Lilith Hafner (its permission notice is in
+# bounds.jl).
 struct Atom
     kind::Symbol          # :leaf, :fun (exp/log/sin/cos), :base (multi-term sum used as base)
     head::Any
     args::Vector{Any}     # Vector of Sum
     key::String
+    digest::UInt          # hash(key), computed once: atoms are Dict keys throughout
+    Atom(kind, head, args, key) = new(kind, head, args, key, hash(key))
 end
-Base.:(==)(a::Atom, b::Atom) = a.key == b.key
-Base.hash(a::Atom, h::UInt) = hash(a.key, h)
+Base.:(==)(a::Atom, b::Atom) = a === b || (a.digest == b.digest && a.key == b.key)
+Base.hash(a::Atom, h::UInt) = iszero(h) ? a.digest : hash(a.key, h)
 
 struct Mono
     fs::Vector{Pair{Atom,Q}}   # sorted by atom key, exponents nonzero
     key::String
+    digest::UInt               # hash(key), computed once
+    function Mono(fs::Vector{Pair{Atom,Q}})
+        key = join(("$(a.key)^$(e)" for (a, e) in fs), "*")
+        new(fs, key, hash(key))
+    end
 end
-Mono(fs::Vector{Pair{Atom,Q}}) = Mono(fs, join(("$(a.key)^$(e)" for (a, e) in fs), "*"))
-Base.:(==)(a::Mono, b::Mono) = a.key == b.key
-Base.hash(a::Mono, h::UInt) = hash(a.key, h)
+Base.:(==)(a::Mono, b::Mono) = a === b || (a.digest == b.digest && a.key == b.key)
+Base.hash(a::Mono, h::UInt) = iszero(h) ? a.digest : hash(a.key, h)
 
 struct Sum
     t::Dict{Mono,Q}
@@ -30,7 +40,11 @@ oneS() = constS(1)
 monoS(m::Mono, c::Q) = Sum(Dict{Mono,Q}(m => c))
 atomS(a::Atom) = monoS(Mono(Pair{Atom,Q}[a => Q(1)]), Q(1))
 
-skey(s::Sum) = isempty(s.t) ? "0" : join(sort!(String["$(c)*$(m.key)" for (m, c) in s.t]), "+")
+function skey(s::Sum)
+    isempty(s.t) && return "0"
+    length(s.t) == 1 && ((m, c) = first(s.t); return "$(c)*$(m.key)")
+    join(sort!(String["$(c)*$(m.key)" for (m, c) in s.t]), "+")
+end
 
 leafatom(obj) = Atom(:leaf, obj, Any[], "L:" * string(obj))
 funatom(h::Symbol, args::Vector{Sum}) =
@@ -41,26 +55,42 @@ const WLEAF = leafatom(:__gruntz_w__)
 
 mono(d::Dict{Atom,Q}) = Mono(sort!(collect(d); by = p -> p.first.key))
 
+# the product of two monomials, by merging their factors (both sorted by atom key)
 function mulMono(a::Mono, b::Mono)
-    d = Dict{Atom,Q}(a.fs)
-    for (at, e) in b.fs
-        v = get(d, at, zero(Q)) + e
-        iszero(v) ? delete!(d, at) : (d[at] = v)
+    isempty(a.fs) && return b
+    isempty(b.fs) && return a
+    fs = Pair{Atom,Q}[]
+    i = j = 1
+    while i <= length(a.fs) && j <= length(b.fs)
+        (at, e), (bt, f) = a.fs[i], b.fs[j]
+        if at == bt
+            q = e + f
+            iszero(q) || push!(fs, at => q)
+            i += 1; j += 1
+        elseif at.key < bt.key
+            push!(fs, a.fs[i]); i += 1
+        else
+            push!(fs, b.fs[j]); j += 1
+        end
     end
-    mono(d)
+    append!(fs, @view a.fs[i:end])
+    append!(fs, @view b.fs[j:end])
+    Mono(fs)
 end
-powMono(m::Mono, q::Q) = Mono(Pair{Atom,Q}[a => e * q for (a, e) in m.fs])
+powMono(m::Mono, q::Q) = isone(q) || isempty(m.fs) ? m : Mono(Pair{Atom,Q}[a => e * q for (a, e) in m.fs])
 
-function addS(a::Sum, b::Sum)
-    d = copy(a.t)
-    for (m, c) in b.t
-        v = get(d, m, zero(Q)) + c
+addS(a::Sum, b::Sum) = Sum(add_terms!(copy(a.t), b))
+# the terms of s added to d (no zero(Q) made for a new monomial)
+function add_terms!(d::Dict{Mono,Q}, s::Sum)
+    for (m, c) in s.t
+        old = get(d, m, nothing)
+        v = old === nothing ? c : old + c
         iszero(v) ? delete!(d, m) : (d[m] = v)
     end
-    Sum(d)
+    d
 end
-scaleS(a::Sum, c::Q) = iszero(c) ? zeroS() : Sum(Dict{Mono,Q}(m => c * v for (m, v) in a.t))
-negS(a::Sum) = scaleS(a, Q(-1))
+scaleS(a::Sum, c::Q) = iszero(c) ? zeroS() : isone(c) ? a : Sum(Dict{Mono,Q}(m => c * v for (m, v) in a.t))
+negS(a::Sum) = Sum(Dict{Mono,Q}(m => -v for (m, v) in a.t))
 subS(a::Sum, b::Sum) = addS(a, negS(b))
 # Normalises the base atoms of a monomial; returns the coefficient and the monomial.
 # * A rational base has an exponent in (0, 1): 2^(-1/2) = 2^(1/2) / 2.
@@ -101,11 +131,15 @@ function mulS(a::Sum, b::Sum)
     d = Dict{Mono,Q}()
     for (m1, c1) in a.t, (m2, c2) in b.t
         k, m = normbases(mulMono(m1, m2))
-        v = get(d, m, zero(Q)) + k * c1 * c2
+        c = mulcoeff(k, mulcoeff(c1, c2))
+        old = get(d, m, nothing)
+        v = old === nothing ? c : old + c
         iszero(v) ? delete!(d, m) : (d[m] = v)
     end
     Sum(d)
 end
+
+mulcoeff(a::Q, b::Q) = isone(a) ? b : isone(b) ? a : a * b
 
 function ratconst(s::Sum)
     isempty(s.t) && return Q(0)
