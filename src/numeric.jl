@@ -49,7 +49,21 @@ function airyaux(h::Symbol, ζ::Float64)
     h === :airyr ? k * (ai * s + bi * c) : k * (bi * s - ai * c)
 end
 
+# The value of the atom a, memoized in the context (see `NumCache`); a leaf known to be
+# free throws `FreeSymbol` without converting it again
 function numval(a::Atom)
+    nc = CONTEXT[].num_cache
+    nc === nothing && return _numval(a)
+    a.kind === :leaf && leaf_free(a) && throw(FreeSymbol(a.head))
+    k = (a.kind, a.key, precision(BigFloat))
+    v = get(nc.value, k, nothing)
+    v === nothing || return v
+    v = _numval(a)
+    nc.value[k] = v
+    v
+end
+
+function _numval(a::Atom)
     if a.kind === :leaf
         return leaf_big(a.head)
     elseif a.kind === :base
@@ -131,9 +145,29 @@ bigq(q::Q) = BigFloat(numerator(q)) / BigFloat(denominator(q))
 # are tested often); other leaves are left to `numval`.
 surely_free(h) = h isa Function && !(h isa Real) && leaf_value(h) === nothing
 function surely_free(a::Atom)
-    a.kind === :leaf && return surely_free(a.head)
+    a.kind === :leaf && return leaf_free(a)
     isufun(a) && return true
     any(u -> any(m -> any(p -> surely_free(p.first), m.fs), keys((u::Sum).t)), a.args)
+end
+
+surely_free(s::Sum) = any(m -> any(p -> surely_free(p.first), m.fs), keys(s.t))
+
+# Whether the leaf a is free: a callable leaf without a value, or, in a context, one
+# that does not convert to a finite number (decided once per leaf and call). Outside a
+# context only the first is known; the others are found when evaluated.
+function leaf_free(a::Atom)
+    surely_free(a.head) && return true
+    nc = CONTEXT[].num_cache
+    nc === nothing && return false
+    get!(nc.free, a.key) do
+        try
+            leaf_big(a.head)
+            false
+        catch err
+            err isa FreeSymbol || rethrow()
+            true
+        end
+    end
 end
 
 # the value of an atom, or nothing for an atom with parameters
