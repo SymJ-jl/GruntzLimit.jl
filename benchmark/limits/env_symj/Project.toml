@@ -5,4 +5,4 @@ SymJ = "73a6d648-42a5-483e-b8b5-fc71c1696ef5"
 
 [sources]
 GruntzLimit = {path = "../../.."}
-SymJ = {url = "https://github.com/jverzani/SymJ.jl", rev = "main"}
+SymJ = {url = "https://github.com/SymJ-jl/SymJ.jl", rev = "main"}

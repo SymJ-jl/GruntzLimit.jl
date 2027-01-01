@@ -2,7 +2,7 @@
 
 [![Dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://symj-jl.github.io/GruntzLimit.jl/dev/)
 [![Build Status](https://github.com/SymJ-jl/GruntzLimit.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/SymJ-jl/GruntzLimit.jl/actions/workflows/CI.yml?query=branch%3Amain)
-[![Limits, correct of 66: GruntzLimit 66, SymbolicLimits 37](https://img.shields.io/badge/limits%2C%20correct%20of%2066-GruntzLimit%2066%20%C2%B7%20SymbolicLimits%2037-2f8a4c)](https://rawcdn.githack.com/SymJ-jl/GruntzLimit.jl/c09349412d1d95e7b4b8830551cbe885c7db9a1b/benchmark/limits/results/limits_comparison.html)
+[![Limits, correct of 66: GruntzLimit 66, SymbolicLimits 66](https://img.shields.io/badge/limits%2C%20correct%20of%2066-GruntzLimit%2066%20%C2%B7%20SymbolicLimits%2066-2f8a4c)](https://rawcdn.githack.com/SymJ-jl/GruntzLimit.jl/f924902b944d4c003e963636d38f23a515c7769e/benchmark/limits/results/limits_comparison.html)
 
 
 Implementation of the Gruntz algorithm from (D. Gruntz, ["On Computing Limits in a Symbolic Manipulation System"](https://doi.org/10.3929/ethz-a-001631582), PhD thesis, ETH Zürich, 1996) for symbolic algebra systems in Julia supporting the `TermInterface` interface (such as [SymEngine.jl](https://github.com/symengine/SymEngine.jl), [SymbolicUtils.jl](https://github.com/JuliaSymbolics/SymbolicUtils.jl), [SimpleExpressions.jl](https://github.com/jverzani/SimpleExpressions.jl), ..., as well as Julia's own `Expr` objects) .
@@ -75,11 +75,13 @@ The limits badge compares GruntzLimit to [SymbolicLimits](https://github.com/Sci
 both with SymbolicUtils terms. It counts how many of the 66 problems of
 `benchmark/limits/problems.jl` each package computes with the right answer. The problems
 are the examples of Gruntz's thesis, hard limits at ±∞ and at finite points, and limits
-with parameters. SymbolicLimits handles only `+`, `*`, integer powers, `exp` and `log`. Its
-count on the badge is therefore for the problems rewritten in those terms (`u^v` as
-`exp(v*log(u))`, and so on), as a user might rewrite them.
+with parameters. SymbolicLimits 1.3.8 vendors GruntzLimit 1.9.1 with changes of its own,
+and both solve all 66; so does GruntzLimit on `Expr`, SymEngine and SymJ terms. From a
+cold start GruntzLimit spends about 10 s compiling for the first problem, where
+SymbolicLimits, which has a precompile workload, takes under 2 s; after that they take
+the same time.
 
-The [comparison](https://rawcdn.githack.com/SymJ-jl/GruntzLimit.jl/c09349412d1d95e7b4b8830551cbe885c7db9a1b/benchmark/limits/results/limits_comparison.html)
+The [comparison](https://rawcdn.githack.com/SymJ-jl/GruntzLimit.jl/f924902b944d4c003e963636d38f23a515c7769e/benchmark/limits/results/limits_comparison.html)
 has both runs of SymbolicLimits, and GruntzLimit with `Expr` and SymEngine terms too. See
 `benchmark/limits/README.md` to rerun it.
 
