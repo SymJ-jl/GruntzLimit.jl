@@ -1,137 +1,137 @@
-L	1.1421279907226562	1
-V	SymbolicLimits	1.2.2
-V	SymbolicUtils	4.51.0
-S	1	1.792780650828625e9
-R	1	solved	verified	0.702826976776123	-1
-S	2	1.792780651642966e9
-R	2	solved	verified	0.5480649471282959	1
-S	3	1.792780652192049e9
-R	3	solved	verified	1.433542013168335	Inf (assuming false)
-S	4	1.79278065370243e9
-R	4	error	none	0.20898795127868652	Not implemented: POW with noninteger exponent -log(x). Transform to log/exp.
-S	5	1.792780653919857e9
-R	5	error	none	1.320119857788086	Not implemented: POW with noninteger exponent 1.718281828459045. Transform to log/exp.
-S	6	1.792780655240646e9
-R	6	solved	verified	4.238911867141724	Inf
-S	7	1.792780659480473e9
-R	7	solved	verified	4.621258974075317	1.0
-S	8	1.792780664111986e9
-R	8	solved	verified	1.0307490825653076	1
-S	9	1.792780665143806e9
-R	9	error	none	0.001987934112548828	Not implemented: sqrt
-S	10	1.79278066515329e9
-R	10	solved	verified	3.351861000061035	0.3333333333333333
-S	11	1.792780668523923e9
-R	11	error	none	0.3640120029449463	Not implemented: POW with noninteger exponent 0.5. Transform to log/exp.
-S	12	1.792780668890643e9
-R	12	error	none	0.009070873260498047	Not implemented: POW with noninteger exponent 1 / x. Transform to log/exp.
-S	13	1.792780668900408e9
-R	13	error	none	0.014854192733764648	Not implemented: POW with noninteger exponent log(x^(0.6931471805599453 / log(x))). Transform to log/exp.
-S	14	1.792780668915906e9
-R	14	solved	verified	7.302250862121582	Inf
-S	15	1.792780676219755e9
-R	15	error	none	0.007529020309448242	Not implemented: POW with noninteger exponent 49//45. Transform to log/exp.
-S	16	1.79278067624498e9
-R	16	error	none	0.1833810806274414	Not implemented: POW with noninteger exponent 0.5. Transform to log/exp.
-S	17	1.792780676434611e9
-R	17	error	none	0.1257181167602539	Not implemented: POW with noninteger exponent 0.5. Transform to log/exp.
-S	18	1.79278067656123e9
-R	18	solved	wrong	2.6694722175598145	Inf
-S	19	1.792780679232286e9
-R	19	solved	verified	0.12749409675598145	1
-S	20	1.792780679360744e9
-R	20	solved	verified	0.20325303077697754	2.718281828459045
-S	21	1.792780679578093e9
-R	21	error	none	0.0004889965057373047	Not implemented: sin
-S	22	1.792780679579893e9
-R	22	error	none	0.00918889045715332	Not implemented: sin
-S	23	1.792780679589931e9
-R	23	solved	verified	0.6930689811706543	0 (assuming false)
-S	24	1.79278068028433e9
-R	24	error	none	0.0003330707550048828	Not implemented: POW with noninteger exponent x^2. Transform to log/exp.
-S	25	1.792780680285981e9
-R	25	error	none	0.0003020763397216797	Not implemented: POW with noninteger exponent x. Transform to log/exp.
-S	26	1.792780680286934e9
-R	26	error	none	0.0002548694610595703	Not implemented: POW with noninteger exponent log(x)*x. Transform to log/exp.
-S	27	1.792780680287717e9
-R	27	solved	verified	0.041452884674072266	0.5
-S	28	1.792780680330006e9
-R	28	solved	verified	0.07547903060913086	1.0
-S	29	1.792780680406373e9
-R	29	error	none	0.00033020973205566406	Not implemented: POW with noninteger exponent log(x). Transform to log/exp.
-S	30	1.792780680407278e9
-R	30	error	none	0.0003108978271484375	Not implemented: sqrt
-S	31	1.792780680408154e9
-R	31	error	none	0.0003719329833984375	Not implemented: POW with noninteger exponent 1 / x. Transform to log/exp.
-S	32	1.792780680409057e9
-R	32	solved	verified	0.005589962005615234	1
-S	33	1.792780680415387e9
-R	33	error	none	0.0002129077911376953	Not implemented: POW with noninteger exponent sin(1 / x). Transform to log/exp.
-S	34	1.792780680416092e9
-R	34	error	none	0.00035500526428222656	Not implemented: sin
-S	35	1.792780680416969e9
-R	35	error	none	0.005741119384765625	Not implemented: sqrt
-S	36	1.792780680423252e9
-R	36	error	none	0.0002219676971435547	Not implemented: POW with noninteger exponent b*x. Transform to log/exp.
-S	37	1.792780680424135e9
-R	37	error	none	0.0003018379211425781	Not implemented: POW with noninteger exponent 1 / x. Transform to log/exp.
-S	38	1.79278068042496e9
-R	38	error	none	0.0002040863037109375	Not implemented: POW with noninteger exponent a. Transform to log/exp.
-S	39	1.792780680425621e9
-R	39	solved	verified	0.016098976135253906	a
-S	40	1.792780680567668e9
-R	40	error	none	0.00019502639770507812	Not implemented: POW with noninteger exponent x. Transform to log/exp.
-S	41	1.79278068056843e9
-R	41	error	none	0.00021004676818847656	Not implemented: sqrt
-S	42	1.79278068056917e9
-R	42	error	none	0.010740995407104492	Not implemented: sin
-S	43	1.792780680614077e9
-R	43	error	none	0.0003948211669921875	Not implemented: tan
-S	44	1.792780680615515e9
-R	44	error	none	0.00034618377685546875	Not implemented: tan
-S	45	1.792780680616772e9
-R	45	error	none	0.00044798851013183594	Not implemented: sin
-S	46	1.792780680618272e9
-R	46	solved	verified	0.046653032302856445	0.5
-S	47	1.792780680666243e9
-R	47	error	none	0.0065097808837890625	Not implemented: POW with noninteger exponent 1 / ((-1 / x)^2). Transform to log/exp.
-S	48	1.792780680673673e9
-R	48	error	none	0.0020859241485595703	Not implemented: sin
-S	49	1.792780680676755e9
-R	49	error	none	0.015578031539916992	Not implemented: atan
-S	50	1.792780680731231e9
-R	50	solved	verified	0.06644105911254883	0 (assuming false)
-S	51	1.792780680804334e9
-R	51	error	none	0.00027489662170410156	Not implemented: POW with noninteger exponent (1 / x)^(1 / x). Transform to log/exp.
-S	52	1.79278068080559e9
-R	52	error	none	0.0004918575286865234	Not implemented: POW with noninteger exponent 1 / x. Transform to log/exp.
-S	53	1.792780680807125e9
-R	53	solved	verified	0.009541988372802734	0
-S	54	1.792780680817976e9
-R	54	solved	verified	0.025432825088500977	0.5
-S	55	1.792780680844449e9
-R	55	error	none	0.0002999305725097656	Not implemented: POW with noninteger exponent x. Transform to log/exp.
-S	56	1.79278068084632e9
-R	56	error	none	0.006017923355102539	MethodError: no method matching isinf(::SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}) The function `isinf` exists, but no method is defined for this combination of argument types. Closest candidates are: isinf(!Matched::BigFloat) @ Base mpfr.jl:1130 isinf(!Matched::Missing) @ Base missing.jl:103 isinf(!Matched::Complex) @ Base complex.jl:152 ... 
-S	57	1.792780680931385e9
-R	57	error	none	0.00021696090698242188	MethodError: no method matching isinf(::SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}) The function `isinf` exists, but no method is defined for this combination of argument types. Closest candidates are: isinf(!Matched::BigFloat) @ Base mpfr.jl:1130 isinf(!Matched::Missing) @ Base missing.jl:103 isinf(!Matched::Complex) @ Base complex.jl:152 ... 
-S	58	1.792780680933651e9
-R	58	error	none	0.0004138946533203125	Not implemented: POW with noninteger exponent -1 / x. Transform to log/exp.
-S	59	1.792780680934876e9
-R	59	error	none	0.00023818016052246094	Not implemented: sin
-S	60	1.792780680935965e9
-R	60	error	none	0.0003561973571777344	Not implemented: cos
-S	61	1.792780680937028e9
-R	61	error	none	0.0001780986785888672	Not implemented: POW with noninteger exponent -x. Transform to log/exp.
-S	62	1.792780680937878e9
-R	62	error	none	0.00022101402282714844	Not implemented: cos
-S	63	1.792780680938783e9
-R	63	error	none	0.00033593177795410156	Not implemented: POW with noninteger exponent a. Transform to log/exp.
-S	64	1.792780680939878e9
-R	64	error	none	0.0001800060272216797	MethodError: no method matching isinf(::SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}) The function `isinf` exists, but no method is defined for this combination of argument types. Closest candidates are: isinf(!Matched::BigFloat) @ Base mpfr.jl:1130 isinf(!Matched::Missing) @ Base missing.jl:103 isinf(!Matched::Complex) @ Base complex.jl:152 ... 
-S	65	1.792780680951057e9
-R	65	error	none	0.0001430511474609375	MethodError: no method matching isinf(::SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}) The function `isinf` exists, but no method is defined for this combination of argument types. Closest candidates are: isinf(!Matched::BigFloat) @ Base mpfr.jl:1130 isinf(!Matched::Missing) @ Base missing.jl:103 isinf(!Matched::Complex) @ Base complex.jl:152 ... 
-S	66	1.792780680952585e9
-R	66	error	none	0.00013399124145507812	MethodError: no method matching isinf(::SymbolicUtils.BasicSymbolicImpl.var"typeof(BasicSymbolicImpl)"{SymReal}) The function `isinf` exists, but no method is defined for this combination of argument types. Closest candidates are: isinf(!Matched::BigFloat) @ Base mpfr.jl:1130 isinf(!Matched::Missing) @ Base missing.jl:103 isinf(!Matched::Complex) @ Base complex.jl:152 ... 
+L	1.221632957458496	1
+V	SymbolicLimits	1.3.8
+V	SymbolicUtils	4.61.5
+S	1	1.798827750401324e9
+R	1	solved	verified	0.011981010437011719	-1
+S	2	1.798827750565209e9
+R	2	solved	verified	0.03127694129943848	1
+S	3	1.798827750597414e9
+R	3	solved	verified	0.003473043441772461	Inf
+S	4	1.798827750817023e9
+R	4	solved	verified	0.2114429473876953	-Inf
+S	5	1.798827751040993e9
+R	5	solved	verified	0.004099130630493164	Inf
+S	6	1.798827751045775e9
+R	6	solved	verified	0.0017859935760498047	Inf
+S	7	1.798827751048194e9
+R	7	solved	verified	0.0013659000396728516	1
+S	8	1.798827751050166e9
+R	8	solved	verified	0.0008311271667480469	1
+S	9	1.798827751051566e9
+R	9	solved	verified	0.04111504554748535	0
+S	10	1.79882775126869e9
+R	10	solved	verified	0.0034101009368896484	1//3
+S	11	1.798827751459473e9
+R	11	solved	verified	0.11394500732421875	-(exp(1)^2)
+S	12	1.798827751711036e9
+R	12	solved	verified	0.08263397216796875	5
+S	13	1.798827751794503e9
+R	13	solved	verified	0.013802051544189453	Inf
+S	14	1.798827751909149e9
+R	14	solved	verified	0.011317014694213867	Inf
+S	15	1.79882775192127e9
+R	15	solved	verified	0.04398393630981445	Inf
+S	16	1.79882775261242e9
+R	16	solved	verified	0.0009210109710693359	1
+S	17	1.79882775262293e9
+R	17	solved	verified	0.0007579326629638672	1
+S	18	1.798827752624384e9
+R	18	solved	verified	0.004211902618408203	2
+S	19	1.798827752630989e9
+R	19	solved	verified	0.0008480548858642578	1
+S	20	1.798827752632474e9
+R	20	solved	verified	0.008906841278076172	exp(1)
+S	21	1.798827752642165e9
+R	21	solved	verified	0.000453948974609375	1
+S	22	1.798827752643313e9
+R	22	solved	verified	0.0006349086761474609	1
+S	23	1.798827752644526e9
+R	23	solved	verified	0.001188039779663086	0
+S	24	1.798827752646307e9
+R	24	solved	verified	0.002123117446899414	1 / (exp(1)^(1//2))
+S	25	1.798827752673046e9
+R	25	solved	verified	0.00722503662109375	(-1//2)*exp(1)
+S	26	1.798827752683242e9
+R	26	solved	verified	0.0006678104400634766	exp(1)
+S	27	1.798827752684807e9
+R	27	solved	verified	0.00011301040649414062	1//2
+S	28	1.798827752685497e9
+R	28	solved	verified	0.00024700164794921875	1
+S	29	1.798827752686304e9
+R	29	solved	verified	0.00011491775512695312	1
+S	30	1.798827752686976e9
+R	30	solved	verified	0.062098026275634766	1//2
+S	31	1.79882775274973e9
+R	31	solved	verified	0.00021791458129882812	1
+S	32	1.798827752751891e9
+R	32	solved	verified	0.0001361370086669922	1
+S	33	1.798827752752564e9
+R	33	solved	verified	0.00017595291137695312	1
+S	34	1.798827752753265e9
+R	34	solved	verified	9.703636169433594e-5	-1//6
+S	35	1.798827752753925e9
+R	35	solved	verified	0.00013184547424316406	-1//2
+S	36	1.798827752754586e9
+R	36	solved	verified	0.2667379379272461	exp(a*b)
+S	37	1.798827753022096e9
+R	37	solved	verified	0.2617170810699463	log(a) (assuming a > 0)
+S	38	1.798827753349653e9
+R	38	solved	verified	0.10742688179016113	0
+S	39	1.798827753457733e9
+R	39	solved	verified	0.0008280277252197266	a
+S	40	1.798827753470283e9
+R	40	solved	verified	0.09327411651611328	exp(a - b) (assuming a != b)
+S	41	1.798827753564367e9
+R	41	solved	verified	0.00152587890625	(1//2)*a
+S	42	1.798827753566561e9
+R	42	solved	verified	0.00453495979309082	-1//30
+S	43	1.798827753595518e9
+R	43	solved	verified	0.0039370059967041016	2
+S	44	1.798827753600542e9
+R	44	solved	verified	0.00023508071899414062	1//2
+S	45	1.798827753601587e9
+R	45	solved	verified	0.0009529590606689453	6
+S	46	1.798827753603349e9
+R	46	solved	verified	0.0002529621124267578	1//2
+S	47	1.798827753604396e9
+R	47	solved	verified	0.038961172103881836	1 / (exp(1)^(1//2))
+S	48	1.798827753655319e9
+R	48	solved	verified	0.0017418861389160156	1
+S	49	1.798827753657914e9
+R	49	solved	verified	0.0003769397735595703	1//2
+S	50	1.798827753690831e9
+R	50	solved	verified	0.025744915008544922	0
+S	51	1.798827753724349e9
+R	51	solved	verified	0.0006330013275146484	0
+S	52	1.798827753725782e9
+R	52	solved	verified	0.00021600723266601562	1
+S	53	1.79882775372681e9
+R	53	solved	verified	0.00027108192443847656	0
+S	54	1.798827753727842e9
+R	54	solved	verified	0.00021004676818847656	1//2
+S	55	1.798827753729071e9
+R	55	solved	verified	0.0003750324249267578	1 / exp(1)
+S	56	1.798827753730295e9
+R	56	solved	verified	0.14078116416931152	1 / exp(1)
+S	57	1.798827753873315e9
+R	57	solved	verified	0.00028705596923828125	1
+S	58	1.798827753874482e9
+R	58	solved	verified	0.08727788925170898	log(a) - log(b) (assuming b > 0, a > 0)
+S	59	1.798827753962806e9
+R	59	solved	verified	0.02805185317993164	a / b (assuming b != 0)
+S	60	1.798827753991844e9
+R	60	solved	verified	0.0008039474487304688	(1//2)*(a^2)
+S	61	1.798827753993623e9
+R	61	solved	verified	0.001260995864868164	exp(a)
+S	62	1.798827753995737e9
+R	62	solved	verified	0.004385948181152344	(a^2) / (b^2) (assuming b != 0)
+S	63	1.798827754001053e9
+R	63	solved	verified	0.001157999038696289	a
+S	64	1.798827754003022e9
+R	64	solved	verified	0.0369870662689209	exp(a)
+S	65	1.798827754047192e9
+R	65	solved	verified	0.031941890716552734	cos(a) (assuming cos(a) != 0)
+S	66	1.798827754080338e9
+R	66	solved	verified	0.014911890029907227	exp(a*log(a)) + exp(a*log(a))*log(a) (assuming a > 0)
 D
-T	32.75899696350098	60.0
+T	5.657331943511963	60.0

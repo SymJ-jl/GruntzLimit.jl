@@ -11,7 +11,7 @@ long-established computer algebra system, on the limit problems of `problems.jl`
 | `expr` | GruntzLimit (this package) | Julia `Expr` |
 | `symengine` | GruntzLimit | SymEngine |
 | `symbolicutils` | GruntzLimit | SymbolicUtils |
-| `symj` | GruntzLimit | [SymJ](https://github.com/jverzani/SymJ.jl) |
+| `symj` | GruntzLimit | [SymJ](https://github.com/SymJ-jl/SymJ.jl) |
 | `symboliclimits` | SymbolicLimits, `limit` | SymbolicUtils |
 | `symboliclimits_explog` | SymbolicLimits, `limit`, after rewriting powers and radicals as `exp`/`log` | SymbolicUtils |
 | `giac` | Giac.jl, Giac's `limit` (for reference) | Giac |
@@ -91,10 +91,12 @@ Each problem is built from its expression with the worker's own values for
 The direction is given to both packages: GruntzLimit's `dir = :+`, `:-`,
 `:both`, SymbolicLimits' `:right`, `:left`, `:both` (none at ±∞).
 
-SymbolicLimits supports only `+`, `*`, integer powers, `exp` and `log`. The
-`symboliclimits_explog` worker rewrites `sqrt(u)`, `cbrt(u)` and `u^v` (v not an
+SymbolicLimits before 1.3 supported only `+`, `*`, integer powers, `exp` and `log`.
+The `symboliclimits_explog` worker rewrites `sqrt(u)`, `cbrt(u)` and `u^v` (v not an
 integer) as `exp(log(u)/2)`, `exp(log(u)/3)` and `exp(v*log(u))` first, to show
-what its algorithm does with the rest. Trigonometric functions are left as they are.
+what its algorithm does with the rest; it is kept to compare with the earlier runs.
+Trigonometric functions, and calls the rewrite does not change, are left as they are
+(rebuilding `identity(π)` would make it a float).
 
 What is recorded:
 
@@ -171,6 +173,7 @@ Correct out of 66. Times are on one machine and only comparable within a run.
 | 2026-10-17 | 1.13.0 | `d64dfcd` + fixes, parameter signs | 66 | 66 | 66 | | 19 | 37 | |
 | 2026-10-18 | 1.13.0 | `5dfb3a7` | 66 | 66 | 66 | | 19 | 37 | 65 |
 | 2026-10-23 | 1.13.0 | `74807b6` | 66 | 66 | 66 | 66 | 19 | 37 | 65 |
+| 2027-01-01 | 1.13.5 | `52c7038` (1.12.1) | 66 | 66 | 66 | 66 | 66 | 66 | 65 |
 
 Notes:
 
@@ -189,3 +192,11 @@ Notes:
 - The fifth run adds GruntzLimit on SymJ terms (SymJ `787277f`, the head of its
   `main`); it solves all 66, in 0.6 s, as SymJ's GruntzLimit extension precompiles
   the limit code. All methods were rerun.
+- The sixth run is with GruntzLimit 1.12.1 (certified signs of constants, memoized
+  numerical values, a faster canonical core), SymbolicLimits 1.3.8, SymbolicUtils
+  4.61.5, SymEngine 0.13.4 and SymJ `5164c98`. SymbolicLimits, which now vendors
+  GruntzLimit 1.9.1 with changes of its own, solves all 66 on the original terms.
+  Its rewritten row had two wrong answers (56, 57) from a bug in the rewrite, which
+  rebuilt π as a float; fixed for this run. From a cold start GruntzLimit spends
+  about 10 s compiling for the first problem, SymbolicLimits (with a precompile
+  workload) under 2 s; after that both take a median of 1.4 ms a problem.
