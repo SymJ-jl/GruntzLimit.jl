@@ -14,6 +14,16 @@ struct Cond
     rel::Symbol
 end
 
+# Numeric values memoized for the extent of a call (see `numval`): per leaf, whether it
+# is free (a parameter), as the conversion that decides it can be slow (a host's symbol
+# goes through its numeric evaluation) and fails by an exception; per atom and BigFloat
+# precision, its value.
+struct NumCache
+    free::Dict{String,Bool}
+    value::Dict{Tuple{Symbol,String,Int},Any}
+end
+NumCache() = NumCache(Dict{String,Bool}(), Dict{Tuple{Symbol,String,Int},Any}())
+
 # The context of the limit being computed. It is set by `with_context` (below) for
 # the extent of a call, in a `ScopedValue`, so concurrent limits each see their own.
 # Read by the sign and zero tests here, by `series.jl`, `constructors.jl` (cases),
@@ -25,9 +35,10 @@ struct Context
     x::Atom                       # the limit variable
     sign_cache::Union{Nothing,Dict{Tuple{String,Bool},Vector{Int}}}   # possible signs
     limit_cache::Union{Nothing,Dict{Tuple{String,String},Any}}        # `limitinf` results
+    num_cache::Union{Nothing,NumCache}                                 # `numval` results
 end
 # outside `with_context` (converting `signs`): no conditions, and no cache to share
-const CONTEXT = ScopedValue(Context(Cond[], Dict{String,Sum}(), false, WLEAF, nothing, nothing))
+const CONTEXT = ScopedValue(Context(Cond[], Dict{String,Sum}(), false, WLEAF, nothing, nothing, nothing))
 
 # The sign of the constant `c` is needed; `possible` are the signs the context
 # allows. For a zero test (`zerotest`) only whether c is zero matters.
@@ -615,7 +626,7 @@ function csign(s::Sum)::Int
     r !== nothing && return Int(sign(r))
     positive_mono(s) && return Int(sign(first(values(s.t))))
     ident_zero(s) && return 0
-    v = try
+    v = surely_free(s) ? nothing : try
         numval(s)
     catch err
         err isa FreeSymbol || throw(GruntzError("cannot evaluate constant $(skey(s))"))
@@ -636,7 +647,7 @@ function zerostate(s::Sum)
     isempty(s.t) && return true
     positive_mono(s) && return false
     ident_zero(s) && return true
-    v = try
+    v = surely_free(s) ? nothing : try
         numval(s)
     catch err
         err isa FreeSymbol || return false
@@ -762,7 +773,7 @@ end
 # ---------------------------------------------------------------------------
 with_context(g, ctx::Vector{Cond}, sub::Dict{String,Sum}, cases::Bool, x::Atom) =
     with(g, CONTEXT => Context(ctx, sub, cases, x, Dict{Tuple{String,Bool},Vector{Int}}(),
-                               Dict{Tuple{String,String},Any}()))
+                               Dict{Tuple{String,String},Any}(), NumCache()))
 
 substS(s::Sum, sub::Dict{String,Sum}) =
     isempty(sub) ? s : subs_atoms(s, a -> a.kind === :leaf ? get(sub, a.key, nothing) : nothing)
