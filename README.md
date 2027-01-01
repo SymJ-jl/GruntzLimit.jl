@@ -58,6 +58,17 @@ gruntz_cases(a^x, x)
 #   a > 1  =>  Inf
 ```
 
+## Signs of constants
+
+The sign of a constant (needed to compare exponents or to decide whether a coefficient
+vanishes) is decided, where it can be, by certified bounds: an interval computed with
+MPFR, each operation rounded outward, so the sign is proved. This code is adapted from
+[SymbolicLimits](https://github.com/SciML/SymbolicLimits.jl) (MIT License, Copyright (c)
+2024 Lilith Hafner), which vendors this package and added the bounds; see
+`src/bounds.jl`. Where the bounds cannot decide the sign (a function without bounds there,
+or a zero the simplifier does not recognise), the constant's numerical value is used, and
+one below `1e-60` in size is taken as zero.
+
 ## Comparison
 
 The limits badge compares GruntzLimit to [SymbolicLimits](https://github.com/SciML/SymbolicLimits.jl),

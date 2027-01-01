@@ -17,12 +17,14 @@ end
 # Numeric values memoized for the extent of a call (see `numval`): per leaf, whether it
 # is free (a parameter), as the conversion that decides it can be slow (a host's symbol
 # goes through its numeric evaluation) and fails by an exception; per atom and BigFloat
-# precision, its value.
+# precision, its value and its certified bounds (see `bounds.jl`).
 struct NumCache
     free::Dict{String,Bool}
     value::Dict{Tuple{Symbol,String,Int},Any}
+    bounds::Dict{Tuple{Symbol,String,Int},Union{Nothing,ConstantBounds}}
 end
-NumCache() = NumCache(Dict{String,Bool}(), Dict{Tuple{Symbol,String,Int},Any}())
+NumCache() = NumCache(Dict{String,Bool}(), Dict{Tuple{Symbol,String,Int},Any}(),
+                      Dict{Tuple{Symbol,String,Int},Union{Nothing,ConstantBounds}}())
 
 # The context of the limit being computed. It is set by `with_context` (below) for
 # the extent of a call, in a `ScopedValue`, so concurrent limits each see their own.
@@ -626,6 +628,10 @@ function csign(s::Sum)::Int
     r !== nothing && return Int(sign(r))
     positive_mono(s) && return Int(sign(first(values(s.t))))
     ident_zero(s) && return 0
+    # proved by the form or by certified bounds; else a numerical value, |v| < 1e-60 taken
+    # as zero (a zero the simplifier did not recognise)
+    sg = certified_sign(s)
+    sg === nothing || return sg
     v = surely_free(s) ? nothing : try
         numval(s)
     catch err
@@ -647,6 +653,8 @@ function zerostate(s::Sum)
     isempty(s.t) && return true
     positive_mono(s) && return false
     ident_zero(s) && return true
+    sg = certified_sign(s)
+    sg === nothing || return iszero(sg)
     v = surely_free(s) ? nothing : try
         numval(s)
     catch err
