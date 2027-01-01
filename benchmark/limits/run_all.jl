@@ -18,7 +18,7 @@ function commit(dir)
 end
 # SymJ is not registered yet: env_symj takes it from its main branch, updated here to
 # the latest commit, which is recorded in place of a version
-const SYMJ = "https://github.com/jverzani/SymJ.jl"
+const SYMJ = "https://github.com/SymJ-jl/SymJ.jl"
 run(`julia --project=$(joinpath(HERE, "env_symj")) -e 'using Pkg; Pkg.update("SymJ")'`)
 symj = try
     first(split(readchomp(`git ls-remote $SYMJ refs/heads/main`)))[1:7]
